@@ -1541,6 +1541,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     async function initCloudSync() {
         try {
                 const pid = "ent-prescription-rangpur";
+    const appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
     const firebaseConfig = {
       apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
       authDomain: pid + ".firebaseapp.com",
@@ -1548,9 +1549,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       projectId: pid,
       storageBucket: pid + ".firebasestorage.app",
       messagingSenderId: "1077041017774",
-      appId: "1:1077041017774:web:b8fc94c8db34f8105bce3f",
+      appId: appId,
       measurementId: "G-3FBDKW14LD"
     };
+
 
 
             const app = initializeApp(firebaseConfig);
