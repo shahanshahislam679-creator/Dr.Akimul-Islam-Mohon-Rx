@@ -1540,11 +1540,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     async function initCloudSync() {
         try {
-            if (typeof __firebase_config === "undefined") {
-                setSyncStatus(false, "অফলাইন মোড");
-                return;
-            }
-            const firebaseConfig = JSON.parse(__firebase_config);
+                const firebaseConfig = {
+      apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
+      authDomain: "firebaseapp.com",
+      databaseURL: "https://firebaseio.com",
+      projectId: "ent-prescription-rangpur",
+      storageBucket: "ent-prescription-rangpur.firebasestorage.app",
+      messagingSenderId: "1077041017774",
+      appId: "1:1077041017774:web:b8fc94c8db34f8105bce3f",
+      measurementId: "G-3FBDKW14LD"
+    };
+
             const app = initializeApp(firebaseConfig);
             db = getFirestore(app);
             auth = getAuth(app);
