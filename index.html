@@ -1540,18 +1540,21 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     async function initCloudSync() {
         try {
+
                 const pid = "ent-prescription-rangpur";
+    const rtdb = "-default-rtdb.";
     const appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
     const firebaseConfig = {
       apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
       authDomain: pid + ".firebaseapp.com",
-      databaseURL: "https://" + pid + "firebaseio.com",
+      databaseURL: "https://" + pid + rtdb + "firebaseio.com",
       projectId: pid,
       storageBucket: pid + ".firebasestorage.app",
       messagingSenderId: "1077041017774",
       appId: appId,
       measurementId: "G-3FBDKW14LD"
     };
+
 
 
 
