@@ -17,7 +17,7 @@
     .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #172a45; color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; }
     .btn.active, .btn-primary { background: var(--accent); color: #042f2e; border-color: var(--accent); }
     .btn-secondary { background: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
-    .btn-danger { background: #7f1d1d; color: #fecaca; border: none; padding: 5px 10px; }
+    .btn-danger { background: #7f1d1d; color: #fecaca; border: none; padding: 6px 12px; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
     .tab-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; white-space: nowrap; }
     .tab-btn.active { color: #34d399; border-bottom: 3px solid #34d399; }
@@ -27,35 +27,53 @@
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0a192f; color: var(--text); font-size: 14px; }
     .ac-wrap { position: relative; }
-    .ac-list {
-      position: absolute; left: 0; right: 0; top: 100%; z-index: 99;
-      background: #0f294a; border: 1px solid var(--accent); border-radius: 8px;
-      max-height: 210px; overflow-y: auto; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-    }
+    .ac-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 99; background: #0f294a; border: 1px solid var(--accent); border-radius: 8px; max-height: 200px; overflow-y: auto; display: none; }
     .ac-item { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #1e3a5f; font-size: 13.5px; color: #e2e8f0; }
     .ac-item:hover { background: var(--accent); color: #042f2e; font-weight: 600; }
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip { padding: 4px 10px; border-radius: 14px; background: #172a45; border: 1px solid #2d4a77; font-size: 12px; cursor: pointer; color: #bae6fd; }
     .queue-item, .rx-item { background: #0a192f; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .lock-screen { max-width: 400px; margin: 60px auto; background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
     .pad-wrapper { background: #fff; color: #000; border-radius: 8px; padding: 20px; }
     .pad-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f4c5c; padding-bottom: 8px; gap: 10px; }
     .pad-header h3 { margin: 0; color: #0f4c5c; font-size: 17px; }
     .pad-header small { display: block; font-size: 11px; color: #1e293b; }
     .pt-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-bottom: 1px solid #94a3b8; padding: 8px 0; font-size: 12px; }
-    .pad-body { display: grid; grid-template-columns: 36% 64%; min-height: 480px; margin-top: 10px; }
+    .pad-body { display: grid; grid-template-columns: 36% 64%; min-height: 460px; margin-top: 10px; }
     .pad-left { border-right: 1px solid #94a3b8; padding-right: 10px; font-size: 12px; }
     .pad-right { padding-left: 14px; font-size: 13px; }
-    .pad-footer { border-top: 2px solid #0f4c5c; margin-top: 12px; padding-top: 8px; display: flex; justify-content: space-between; font-size: 11px; }
+    .pad-footer { border-top: 2px solid #0f4c5c; margin-top: 12px; padding-top: 8px; display: flex; justify-content: space-between; font-size: 11px; flex-wrap: wrap; gap: 8px; }
     .blank-pad .pad-header, .blank-pad .pad-footer { visibility: hidden; }
     @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .pad-wrapper { padding: 10mm; } }
   </style>
 </head>
 <body>
-<div class="container">
+<div id="lockScreen" class="lock-screen">
+  <h2 style="margin-top:0;color:#34d399;">🔒 ENT Rx Pro সুরক্ষিত লগইন</h2>
+  <p style="font-size:13px;color:#94a3b8;">ডাঃ মোঃ আকিমুল ইসলাম মোহন • চেম্বার ম্যানেজমেন্ট</p>
+  <div style="text-align:left;margin-top:14px;">
+    <label>ইমেইল (Email)</label>
+    <input id="loginEmail" type="email" value="drakimulislammohon48@gmail.com" />
+    <label style="margin-top:10px;">পাসওয়ার্ড (Password)</label>
+    <input id="loginPass" type="password" placeholder="আপনার পাসওয়ার্ড লিখুন" />
+  </div>
+  <button class="btn btn-primary" style="width:100%;margin-top:16px;padding:11px;" onclick="doLogin()">প্রবেশ করুন (Login)</button>
+  <div id="loginMsg" style="color:#f87171;font-size:12px;margin-top:10px;"></div>
+</div>
+
+<div id="mainApp" class="container" style="display:none;">
   <div class="header no-print">
     <div class="top-row">
-      <div><strong>ENT Rx Pro</strong> • ডাঃ মোঃ আকিমুল ইসলাম মোহন</div>
-      <div id="syncBadge" class="sync-badge"><span id="syncText">● কানেক্ট হচ্ছে...</span></div>
+      <div>
+        <strong>ENT Rx Pro</strong> • ডাঃ মোঃ আকিমুল ইসলাম মোহন
+        <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">
+          স্যার: 01843786848 | সহকারী: মোঃ শালমান (01886786848 WhatsApp), মোঃ মিজান (01886786847 WhatsApp)
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div id="syncBadge" class="sync-badge"><span id="syncText">● সুরক্ষিত সিঙ্ক</span></div>
+        <button class="btn btn-danger" onclick="doLogout()">লক / Logout</button>
+      </div>
     </div>
     <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
       <button id="roleAssistantBtn" class="btn active" onclick="setRole('assistant')">Assistant</button>
@@ -64,7 +82,6 @@
       <button class="btn" onclick="newPrescription()">নতুন</button>
     </div>
   </div>
-
   <div class="tabs no-print">
     <button class="tab-btn active" data-tab="queue" onclick="switchTab('queue')">সিরিয়াল (<span id="qCount">0</span>)</button>
     <button class="tab-btn" data-tab="patient" onclick="switchTab('patient')">রোগী</button>
@@ -102,7 +119,6 @@
           <span class="chip" onclick="appendVal('ptCC','Nasal blockage')">+ Nasal blockage</span>
           <span class="chip" onclick="appendVal('ptCC','Sore throat')">+ Sore throat</span>
           <span class="chip" onclick="appendVal('ptCC','Vertigo')">+ Vertigo</span>
-          <span class="chip" onclick="appendVal('ptCC','Neck swelling')">+ Neck swelling</span>
         </div>
       </div>
       <div>
@@ -111,61 +127,40 @@
           <span class="chip" onclick="appendVal('ptDX','CSOM')">+ CSOM</span>
           <span class="chip" onclick="appendVal('ptDX','ASOM')">+ ASOM</span>
           <span class="chip" onclick="appendVal('ptDX','Allergic Rhinitis')">+ Allergic Rhinitis</span>
-          <span class="chip" onclick="appendVal('ptDX','Acute Tonsillitis')">+ Tonsillitis</span>
-          <span class="chip" onclick="appendVal('ptDX','Thyroid Nodule')">+ Thyroid Nodule</span>
+          <span class="chip" onclick="appendVal('ptDX','Tonsillitis')">+ Tonsillitis</span>
         </div>
       </div>
       <div><label>O/E (Ear / Nose / Throat / Neck)</label><textarea id="ptOE" rows="3" oninput="renderPad()"></textarea></div>
       <div>
-        <label>অটো টেস্ট সার্চ বা নতুন টেস্ট লিখুন</label>
+        <label>অটো টেস্ট সার্চ বা নতুন টেস্ট</label>
         <div class="ac-wrap">
-          <input id="testSearch" placeholder="টেস্টের নাম লিখুন (যেমন: PTA, CT, FNAC...)" autocomplete="off" />
+          <input id="testSearch" placeholder="টেস্টের নাম লিখুন..." autocomplete="off" />
           <div id="testAcList" class="ac-list"></div>
         </div>
         <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn" onclick="addCustomTestToRx()">+ টেস্ট যোগ করুন</button>
-          <button class="btn btn-secondary" onclick="saveNewTestToDb()">💾 তালিকায় স্থায়ী সেভ</button>
+          <button class="btn" onclick="addCustomTestToRx()">+ টেস্ট যোগ</button>
+          <button class="btn btn-secondary" onclick="saveNewTestToDb()">💾 তালিকায় সেভ</button>
         </div>
-        <textarea id="ptTests" rows="3" style="margin-top:6px;" oninput="renderPad()" placeholder="নির্বাচিত টেস্টসমূহ এখানে যুক্ত হবে"></textarea>
+        <textarea id="ptTests" rows="3" style="margin-top:6px;" oninput="renderPad()"></textarea>
       </div>
     </div>
   </div>
-
-  <div id="panel-rx" class="panel no-print">
+    <div id="panel-rx" class="panel no-print">
     <div class="grid-2">
-      <div><label>ধরন</label><select id="medType"><option>Tab.</option><option>Cap.</option><option>Syp.</option><option>Nasal Spray</option><option>Nasal Drop</option><option>Ear Drop</option><option>Gargle</option><option>Inj.</option></select></div>
+      <div><label>ধরন</label><select id="medType"><option>Tab.</option><option>Cap.</option><option>Syp.</option><option>Nasal Spray</option><option>Ear Drop</option><option>Gargle</option></select></div>
       <div>
-        <label>ওষুধের নাম (সার্চ করুন অথবা নতুন ওষুধের নাম লিখুন)</label>
+        <label>ওষুধের নাম</label>
         <div class="ac-wrap">
-          <input id="medName" placeholder="যেমন: Fexo, Cefu বা নতুন যেকোনো ওষুধের নাম..." autocomplete="off" />
+          <input id="medName" placeholder="ওষুধের নাম লিখুন..." autocomplete="off" />
           <div id="medAcList" class="ac-list"></div>
         </div>
       </div>
-      <div>
-        <label>ডোজ (Dose)</label>
-        <input id="medDose" value="১+০+১" />
-        <div class="chip-wrap">
-          <span class="chip" onclick="$('medDose').value='১+০+১'">১+০+১</span>
-          <span class="chip" onclick="$('medDose').value='১+১+১'">১+১+১</span>
-          <span class="chip" onclick="$('medDose').value='০+০+১'">০+০+১</span>
-          <span class="chip" onclick="$('medDose').value='২ স্প্রে × ২ বার'">২ স্প্রে×২</span>
-          <span class="chip" onclick="$('medDose').value='৩ ফোঁটা × ৩ বার'">৩ ফোঁটা×৩</span>
-        </div>
-      </div>
-      <div>
-        <label>সময়কাল</label>
-        <input id="medDuration" value="খাবার পর — ৭ দিন" />
-        <div class="chip-wrap">
-          <span class="chip" onclick="$('medDuration').value='খাবার পর — ৫ দিন'">৫ দিন</span>
-          <span class="chip" onclick="$('medDuration').value='খাবার পর — ৭ দিন'">৭ দিন</span>
-          <span class="chip" onclick="$('medDuration').value='খাবার পর — ১৪ দিন'">১৪ দিন</span>
-          <span class="chip" onclick="$('medDuration').value='চলবে — ১ মাস'">১ মাস</span>
-        </div>
-      </div>
+      <div><label>ডোজ</label><input id="medDose" value="১+০+১" /></div>
+      <div><label>সময়কাল</label><input id="medDuration" value="খাবার পর — ৭ দিন" /></div>
     </div>
-    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="addMed()">+ প্রেসক্রিপশনে ওষুধ যোগ করুন</button>
-      <button class="btn btn-secondary" onclick="saveNewMedToDb()">💾 ওষুধের তালিকায় স্থায়ীভাবে সেভ করুন</button>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="addMed()">+ ওষুধ যোগ</button>
+      <button class="btn btn-secondary" onclick="saveNewMedToDb()">💾 তালিকায় সেভ</button>
     </div>
     <div id="rxList"></div>
   </div>
@@ -174,7 +169,7 @@
     <textarea id="ptAdv" rows="3" oninput="renderPad()">১. কানে পানি ঢুকাবেন না।
 ২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।
 ৩. ৭ দিন পর ফলো-আপে আসবেন।</textarea>
-    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn" onclick="toggleBlankPad()">ফুল / ব্ল্যাংক প্যাড</button>
       <button class="btn btn-primary" onclick="saveToCloud('ready')">প্রেসক্রিপশন রেডি করুন</button>
     </div>
@@ -209,17 +204,19 @@
         <strong>Tests:</strong><div id="outTests" style="white-space:pre-line;"></div>
       </div>
       <div class="pad-right">
-        <strong style="font-size:20px; color:#0f4c5c;">Rx</strong>
+        <strong style="font-size:20px;color:#0f4c5c;">Rx</strong>
         <div id="outRx" style="margin-top:6px;"></div><br/>
-        <strong>Advice:</strong><div id="outAdv" style="white-space:pre-line; font-size:12px;"></div>
+        <strong>Advice:</strong><div id="outAdv" style="white-space:pre-line;font-size:12px;"></div>
       </div>
     </div>
     <div class="pad-footer">
       <div>
-        <strong>চেম্বারঃ পপুলার কনসালটেশন সেন্টার (ভবন-৩)</strong><br/>
-        রুম নম্বর ৩০৫, ধাপ, জেল রোড, রংপুর • হটলাইনঃ ০৯৬৬৬৭৮৭৮১৩
+        <strong>চেম্বারঃ পপুলার কনসালটেশন সেন্টার (ভবন-৩), রুম ৩০৫, রংপুর</strong><br/>
+        <strong>অপারেশনের বিষয়ে বিস্তারিত তথ্য জানতে যোগাযোগ করুন (চেম্বার সহকারী):</strong><br/>
+        মোঃ শালমান: ০১৮৮৬-৭৮৬৮৪৮ (WhatsApp) | মোঃ মিজান: ০১৮৮৬-৭৮৬৮৪৭ (WhatsApp)<br/>
+        <strong>ডাঃ মোঃ আকিমুল ইসলাম স্যার:</strong> ০১৮৪৩-৭৮৬৮৪৮
       </div>
-      <div style="text-align:right; align-self:flex-end;">
+      <div style="text-align:right;align-self:flex-end;">
         ___________________________<br/>
         <strong>ডাঃ মোঃ আকিমুল ইসলাম মোহন</strong>
       </div>
@@ -228,263 +225,115 @@
 </div>
 
 <script type="module">
-  let MED_DB = [
-    "Amoxicillin 500mg","Amoxicillin + Clavulanic Acid 375mg","Amoxicillin + Clavulanic Acid 625mg","Amoxicillin + Clavulanic Acid 1g",
-    "Azithromycin 250mg","Azithromycin 500mg","Cefuroxime 250mg","Cefuroxime 500mg","Cefuroxime + Clavulanic Acid 250mg","Cefuroxime + Clavulanic Acid 500mg",
-    "Cefixime 200mg","Cefixime 400mg","Cefpodoxime 200mg","Cephradine 500mg","Flucloxacillin 500mg","Clarithromycin 500mg",
-    "Ciprofloxacin 500mg","Ciprofloxacin 750mg","Levofloxacin 500mg","Levofloxacin 750mg","Moxifloxacin 400mg","Doxycycline 100mg",
-    "Clindamycin 300mg","Metronidazole 400mg","Linezolid 600mg","Penicillin V 250mg","Cefadroxil 500mg","Cefditoren 200mg",
-    "Fexofenadine 60mg","Fexofenadine 120mg","Fexofenadine 180mg","Cetirizine 10mg","Levocetirizine 5mg","Loratadine 10mg",
-    "Desloratadine 5mg","Bilastine 20mg","Rupatadine 10mg","Ebastine 10mg","Azelastine 1mg","Chlorpheniramine 4mg","Hydroxyzine 25mg",
-    "Montelukast 4mg","Montelukast 5mg","Montelukast 10mg","Montelukast + Levocetirizine","Montelukast + Fexofenadine","Doxophylline 400mg",
-    "Fluticasone Furoate Nasal Spray","Fluticasone Propionate Nasal Spray","Mometasone Furoate Nasal Spray","Triamcinolone Nasal Spray",
-    "Budesonide Nasal Spray","Azelastine + Fluticasone Nasal Spray","Oxymetazoline 0.05% Nasal Drop","Oxymetazoline 0.025% Nasal Drop",
-    "Xylometazoline 0.1% Nasal Drop","Xylometazoline 0.05% Nasal Drop","Sodium Chloride 0.9% Nasal Drop","Sea Water Isotonic Nasal Spray",
-    "Ciprofloxacin Ear Drop","Ciprofloxacin + Dexamethasone Ear Drop","Ofloxacin Ear Drop","Gentamicin + Hydrocortisone Ear Drop",
-    "Clotrimazole 1% Ear Drop","Clotrimazole + Betamethasone Ear Drop","Chloramphenicol Ear Drop","Neomycin + Polymyxin B + Hydrocortisone Ear Drop",
-    "Paradichlorobenzene + Benzocaine Wax Drop","Olive Oil Ear Drop","Sodium Bicarbonate Ear Drop","Acetic Acid 2% Ear Drop",
-    "Povidone Iodine 1% Gargle","Benzydamine Hydrochloride Gargle","Chlorhexidine 0.2% Mouthwash","Nystatin Oral Suspension","Miconazole Oral Gel",
-    "Paracetamol 500mg","Paracetamol 665mg XR","Paracetamol + Caffeine","Ibuprofen 400mg","Naproxen 250mg","Naproxen 500mg",
-    "Naproxen + Esomeprazole","Diclofenac Sodium 50mg","Aceclofenac 100mg","Ketorolac 10mg","Etoricoxib 60mg","Etoricoxib 90mg","Tramadol 50mg",
-    "Prednisolone 5mg","Prednisolone 10mg","Prednisolone 20mg","Deflazacort 6mg","Deflazacort 24mg","Methylprednisolone 4mg","Methylprednisolone 16mg",
-    "Betahistine 8mg","Betahistine 16mg","Betahistine 24mg","Cinnarizine 15mg","Cinnarizine 25mg","Cinnarizine + Dimenhydrinate",
-    "Prochlorperazine 5mg","Meclizine 25mg","Flunarizine 5mg","Flunarizine 10mg","Ginkgo Biloba 60mg","Piracetam 800mg",
-    "Esomeprazole 20mg","Esomeprazole 40mg","Omeprazole 20mg","Pantoprazole 20mg","Pantoprazole 40mg","Rabeprazole 20mg","Dexlansoprazole 30mg",
-    "Famotidine 20mg","Domperidone 10mg","Ondansetron 8mg","Bromhexine 8mg","Ambroxol 75mg","Carbocisteine 375mg","Acetylcysteine 600mg",
-    "Dextromethorphan Syrup","Butamirate Citrate 50mg","Vitamin B1 B6 B12","Vitamin C 500mg","Zinc Sulfate 20mg","Calcium + Vitamin D3"
-  ];
-
-  let TEST_DB = [
-    "Pure Tone Audiometry (PTA)","Impedance Audiometry / Tympanometry","BERA (Brainstem Evoked Response Audiometry)",
-    "Otoacoustic Emissions (OAE)","ASSR (Auditory Steady State Response)","Speech Audiometry","Caloric Test / ENG / VNG",
-    "X-Ray Mastoid (Townes & Lateral Oblique View)","HRCT Temporal Bone (Axial & Coronal)","MRI Brain & IAC with Contrast",
-    "Ear Swab for Gram Stain & C/S","Pus from Ear for AFB & GeneXpert",
-    "Diagnostic Nasal Endoscopy (DNE)","X-Ray PNS (OM View)","X-Ray Nasal Bone (Lateral View)","X-Ray Nasopharynx (Lateral View)",
-    "CT Scan of PNS (Coronal & Axial)","CT Scan of PNS with Contrast","MRI of PNS & Nasopharynx","Absolute Eosinophil Count (AEC)",
-    "Serum Total IgE","Skin Prick Allergy Test","Nasal Swab for C/S","Nasal Smear for Eosinophil",
-    "Flexible Fiberoptic Laryngoscopy (FOL)","Indirect Laryngoscopy (IDL)","Direct Laryngoscopy & Biopsy","Videostroboscopy",
-    "Microlaryngoscopy (MLS)","Bronchoscopy","Esophagoscopy","Barium Swallow of Esophagus","X-Ray Soft Tissue Neck (Lateral & AP View)",
-    "Throat Swab for Gram Stain & C/S","Throat Swab for Klebs-Loeffler Bacillus (KLB)","ASOT (Anti-Streptolysin O Titer)",
-    "FNAC of Neck Swelling / Lymph Node","FNAC of Thyroid Nodule","FNAC of Parotid / Submandibular Gland","Excisional Biopsy & Histopathology",
-    "Core Needle Biopsy","Ultrasonography (USG) of Neck & Thyroid","USG Guided FNAC of Neck","CT Scan of Neck with Contrast",
-    "MRI of Neck & Oral Cavity","Whole Body PET-CT Scan","Panendoscopy & Mapping Biopsy","Serum Thyroglobulin","Serum Calcitonin",
-    "FT3, FT4, TSH","Anti-TPO Antibody","CBC with ESR","RBS / FBS & 2HABF","HbA1c","Serum Creatinine","SGPT / LFT",
-    "HBsAg, Anti-HCV, HIV (Screening)","BT, CT, PT with INR","ECG (12 Lead)","Chest X-Ray (PA View)","Polysomnography (Sleep Study)"
-  ];
-
-  let db = null, currentRole = "assistant", currentDocId = null, liveQueue = [], rxItems = [];
+  let MED_DB = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
+  let TEST_DB = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
+  let db = null, auth = null, currentRole = "assistant", currentDocId = null, liveQueue = [], rxItems = [];
+  let fsOps = {}, authOps = {};
   window.$ = (id) => document.getElementById(id);
-  const pid = "ent-prescription-rangpur";
-  const appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
+  const pid = "ent-prescription-rangpur", appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
 
-  function bindAutoComplete(inputId, listId, getListFn, onPick) {
-    const inp = $(inputId), box = $(listId);
+  function bindAC(inId, boxId, getList, onPick) {
+    const inp = $(inId), box = $(boxId);
     inp.addEventListener("input", () => {
       const q = inp.value.trim().toLowerCase();
       box.innerHTML = "";
       if (!q) { box.style.display = "none"; return; }
-      const dbList = getListFn();
-      const starts = dbList.filter(x => x.toLowerCase().startsWith(q));
-      const contains = dbList.filter(x => !x.toLowerCase().startsWith(q) && x.toLowerCase().includes(q));
-      const matches = [...starts, ...contains].slice(0, 15);
-      if (!matches.length) { box.style.display = "none"; return; }
-      matches.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "ac-item";
-        div.textContent = item;
-        div.onclick = () => { onPick(item); box.style.display = "none"; };
-        box.appendChild(div);
+      const m = getList().filter(x => x.toLowerCase().includes(q)).slice(0, 12);
+      if (!m.length) { box.style.display = "none"; return; }
+      m.forEach(item => {
+        const d = document.createElement("div");
+        d.className = "ac-item"; d.textContent = item;
+        d.onclick = () => { onPick(item); box.style.display = "none"; };
+        box.appendChild(d);
       });
       box.style.display = "block";
     });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".ac-wrap")) box.style.display = "none"; });
   }
+  bindAC("medName", "medAcList", () => MED_DB, v => $("medName").value = v);
+  bindAC("testSearch", "testAcList", () => TEST_DB, v => { $("testSearch").value = ""; appendVal("ptTests", v); });
 
-  bindAutoComplete("medName", "medAcList", () => MED_DB, (val) => {
-    $("medName").value = val;
-    if (val.includes("Nasal Spray")) $("medType").value = "Nasal Spray";
-    else if (val.includes("Nasal Drop")) $("medType").value = "Nasal Drop";
-    else if (val.includes("Ear Drop")) $("medType").value = "Ear Drop";
-    else if (val.includes("Gargle") || val.includes("Mouthwash")) $("medType").value = "Gargle";
-    else if (val.includes("Syrup") || val.includes("Suspension")) $("medType").value = "Syp.";
-  });
-
-  bindAutoComplete("testSearch", "testAcList", () => TEST_DB, (val) => {
-    $("testSearch").value = "";
-    appendVal("ptTests", val);
-  });
-
-  window.addCustomTestToRx = () => {
-    const val = $("testSearch").value.trim();
-    if (!val) return;
-    $("testSearch").value = "";
-    appendVal("ptTests", val);
+  window.switchTab = t => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
   };
-
-  function setSyncStatus(online, text, isErr = false) {
-    $("syncBadge").className = "sync-badge" + (online ? " online" : isErr ? " error" : "");
-    $("syncText").textContent = (online ? "● " : "⚠ ") + text;
-  }
-
-  window.switchTab = (tab) => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
-  };
-
-  window.setRole = (r) => {
-    currentRole = r;
-    $("roleAssistantBtn").classList.toggle("active", r === "assistant");
-    $("roleDoctorBtn").classList.toggle("active", r === "doctor");
-  };
-
+  window.setRole = r => { currentRole = r; $("roleAssistantBtn").classList.toggle("active", r === "assistant"); $("roleDoctorBtn").classList.toggle("active", r === "doctor"); };
   window.toggleBlankPad = () => $("printPad").classList.toggle("blank-pad");
-
-  window.appendVal = (id, text) => {
-    const el = $(id);
-    el.value = el.value ? el.value + "\n• " + text : "• " + text;
-    renderPad();
-  };
-
-  window.addMed = () => {
-    const name = $("medName").value.trim();
-    if (!name) return;
-    rxItems.push({ type: $("medType").value, name, dose: $("medDose").value, duration: $("medDuration").value });
-    $("medName").value = "";
-    renderRx(); renderPad();
-  };
-
-  window.removeMed = (i) => { rxItems.splice(i, 1); renderRx(); renderPad(); };
-
-  function renderRx() {
-    $("rxList").innerHTML = rxItems.map((m, i) => `<div class="rx-item"><span>${i+1}. ${m.type} ${m.name} (${m.dose})</span><button class="btn btn-danger" onclick="removeMed(${i})">✕</button></div>`).join("");
-  }
+  window.appendVal = (id, t) => { const el = $(id); el.value = el.value ? el.value + "\n• " + t : "• " + t; renderPad(); };
+  window.addCustomTestToRx = () => { const v = $("testSearch").value.trim(); if (v) { $("testSearch").value = ""; appendVal("ptTests", v); } };
+  window.addMed = () => { const n = $("medName").value.trim(); if (!n) return; rxItems.push({ type: $("medType").value, name: n, dose: $("medDose").value, duration: $("medDuration").value }); $("medName").value = ""; renderRx(); renderPad(); };
+  window.removeMed = i => { rxItems.splice(i, 1); renderRx(); renderPad(); };
+  function renderRx() { $("rxList").innerHTML = rxItems.map((m, i) => `<div class="rx-item"><span>${i+1}. ${m.type} ${m.name} (${m.dose})</span><button class="btn btn-danger" onclick="removeMed(${i})">✕</button></div>`).join(""); }
 
   window.renderPad = () => {
-    $("outName").textContent = $("ptName").value;
-    $("outAgeSex").textContent = $("ptAge").value + " / " + $("ptSex").value;
-    $("outDate").textContent = $("ptDate").value;
-    $("outMobile").textContent = $("ptMobile").value;
-    $("outCC").textContent = $("ptCC").value;
-    $("outDX").textContent = $("ptDX").value;
-    $("outOE").textContent = $("ptOE").value;
-    $("outTests").textContent = $("ptTests").value;
-    $("outAdv").textContent = $("ptAdv").value;
+    $("outName").textContent = $("ptName").value; $("outAgeSex").textContent = $("ptAge").value + " / " + $("ptSex").value;
+    $("outDate").textContent = $("ptDate").value; $("outMobile").textContent = $("ptMobile").value;
+    $("outCC").textContent = $("ptCC").value; $("outDX").textContent = $("ptDX").value; $("outOE").textContent = $("ptOE").value;
+    $("outTests").textContent = $("ptTests").value; $("outAdv").textContent = $("ptAdv").value;
     $("outRx").innerHTML = rxItems.map((m, i) => `<div style="margin-bottom:6px;"><strong>${i+1}. ${m.type} ${m.name}</strong><br/><span style="margin-left:14px;font-size:12px;">${m.dose} — ${m.duration}</span></div>`).join("");
   };
 
   window.newPrescription = () => {
-    currentDocId = null;
-    ["ptName","ptAge","ptMobile","ptBp","ptCC","ptDX","ptOE","ptTests"].forEach(id => $(id).value = "");
-    $("ptDate").value = new Date().toISOString().split("T")[0];
-    rxItems = []; renderRx(); renderPad();
+    currentDocId = null; ["ptName","ptAge","ptMobile","ptBp","ptCC","ptDX","ptOE","ptTests"].forEach(id => $(id).value = "");
+    $("ptDate").value = new Date().toISOString().split("T")[0]; rxItems = []; renderRx(); renderPad();
   };
 
-  window.loadPatient = (id) => {
-    const p = liveQueue.find(x => x.id === id);
-    if (!p) return;
-    currentDocId = p.id;
+  window.loadPatient = id => {
+    const p = liveQueue.find(x => x.id === id); if (!p) return; currentDocId = p.id;
     $("ptName").value = p.name || ""; $("ptAge").value = p.age || ""; $("ptSex").value = p.sex || "Male";
-    $("ptMobile").value = p.mobile || ""; $("ptDate").value = p.date || "";
-    $("ptCC").value = p.cc || ""; $("ptDX").value = p.dx || ""; $("ptOE").value = p.oe || "";
-    $("ptTests").value = p.tests || ""; $("ptAdv").value = p.adv || $("ptAdv").value;
-    rxItems = p.rx || []; renderRx(); renderPad();
+    $("ptMobile").value = p.mobile || ""; $("ptDate").value = p.date || ""; $("ptCC").value = p.cc || "";
+    $("ptDX").value = p.dx || ""; $("ptOE").value = p.oe || ""; $("ptTests").value = p.tests || "";
+    $("ptAdv").value = p.adv || $("ptAdv").value; rxItems = p.rx || []; renderRx(); renderPad();
     switchTab(currentRole === "doctor" ? "oe" : "patient");
   };
 
-  let deleteFn = null, updateFn = null, addFn = null, colFn = null, docFn = null;
+  window.saveNewMedToDb = async () => { const n = $("medName").value.trim(); if (!n) return alert("ওষুধের নাম লিখুন"); MED_DB.unshift(n); if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n }); alert("ওষুধ স্থায়ীভাবে সেভ হয়েছে!"); };
+  window.saveNewTestToDb = async () => { const n = $("testSearch").value.trim(); if (!n) return alert("টেস্টের নাম লিখুন"); TEST_DB.unshift(n); appendVal("ptTests", n); $("testSearch").value = ""; if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n }); alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!"); };
+  window.deletePatient = async id => { if (db) await fsOps.deleteDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id)); };
 
-  window.saveNewMedToDb = async () => {
-    const name = $("medName").value.trim();
-    if (!name) return alert("আগে নতুন ওষুধের নাম লিখুন!");
-    if (!MED_DB.some(x => x.toLowerCase() === name.toLowerCase())) MED_DB.unshift(name);
-    if (db && addFn) {
-      await addFn(colFn(db, "artifacts", appId, "public", "data", "custom_meds"), { name, createdAt: Date.now() });
-    }
-    alert("'" + name + "' স্থায়ীভাবে ওষুধের তালিকায় যুক্ত হয়েছে! এখন প্রথম অক্ষর লিখলেই সাজেশনে আসবে।");
-  };
-
-  window.saveNewTestToDb = async () => {
-    const name = $("testSearch").value.trim();
-    if (!name) return alert("আগে নতুন টেস্টের নাম লিখুন!");
-    if (!TEST_DB.some(x => x.toLowerCase() === name.toLowerCase())) TEST_DB.unshift(name);
-    if (db && addFn) {
-      await addFn(colFn(db, "artifacts", appId, "public", "data", "custom_tests"), { name, createdAt: Date.now() });
-    }
-    appendVal("ptTests", name);
-    $("testSearch").value = "";
-    alert("'" + name + "' স্থায়ীভাবে টেস্টের তালিকায় যুক্ত হয়েছে!");
-  };
-
-  window.deletePatient = async (id) => { if (db && deleteFn) await deleteFn(docFn(db, "artifacts", appId, "public", "data", "ent_queue", id)); };
-
-  window.saveToCloud = async (status) => {
-    if (!db) return alert("ক্লাউড কানেক্ট হয়নি!");
-    const payload = {
-      name: $("ptName").value || "Unnamed", age: $("ptAge").value, sex: $("ptSex").value,
-      mobile: $("ptMobile").value, date: $("ptDate").value, cc: $("ptCC").value,
-      dx: $("ptDX").value, oe: $("ptOE").value, tests: $("ptTests").value,
-      adv: $("ptAdv").value, rx: rxItems, status, updatedAt: Date.now()
-    };
-    if (currentDocId) await updateFn(docFn(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
-    else { payload.createdAt = Date.now(); const ref = await addFn(colFn(db, "artifacts", appId, "public", "data", "ent_queue"), payload); currentDocId = ref.id; }
+  window.saveToCloud = async status => {
+    if (!db) return alert("লগইন করা নেই!");
+    const payload = { name: $("ptName").value || "Unnamed", age: $("ptAge").value, sex: $("ptSex").value, mobile: $("ptMobile").value, date: $("ptDate").value, cc: $("ptCC").value, dx: $("ptDX").value, oe: $("ptOE").value, tests: $("ptTests").value, adv: $("ptAdv").value, rx: rxItems, status, updatedAt: Date.now() };
+    if (currentDocId) await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
+    else { payload.createdAt = Date.now(); const r = await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload); currentDocId = r.id; }
     alert("সফলভাবে সেভ হয়েছে!"); switchTab("queue");
   };
 
   function renderQueue() {
     $("qCount").textContent = liveQueue.length;
-    $("queueList").innerHTML = liveQueue.length ? liveQueue.map(p => `
-      <div class="queue-item">
-        <div><strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.status === 'ready' ? '✅ রেডি' : '⏳ অপেক্ষমাণ'}</small></div>
-        <div><button class="btn btn-primary" onclick="loadPatient('${p.id}')">খুলুন</button> <button class="btn btn-danger" onclick="deletePatient('${p.id}')">✕</button></div>
-      </div>`).join("") : "<p>সিরিয়ালে কোনো রোগী নেই।</p>";
+    $("queueList").innerHTML = liveQueue.length ? liveQueue.map(p => `<div class="queue-item"><div><strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.status === 'ready' ? '✅ রেডি' : '⏳ অপেক্ষমাণ'}</small></div><div><button class="btn btn-primary" onclick="loadPatient('${p.id}')">খুলুন</button> <button class="btn btn-danger" onclick="deletePatient('${p.id}')">✕</button></div></div>`).join("") : "<p>সিরিয়ালে কোনো রোগী নেই।</p>";
   }
 
-  async function initCloudSync() {
-    try {
-      const ver = "10.12.2";
-      const gcdn = "www.gstatic";
-      const fpath = ".com/firebasejs/";
-      const host = "https://" + gcdn + fpath + ver + "/";
-      const { initializeApp } = await import(host + "firebase-app.js");
-      const { getAuth, signInAnonymously } = await import(host + "firebase-auth.js");
-      const fs = await import(host + "firebase-firestore.js");
-      colFn = fs.collection; addFn = fs.addDoc; updateFn = fs.updateDoc; deleteFn = fs.deleteDoc; docFn = fs.doc;
+  window.doLogin = async () => {
+    const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
+    $("loginMsg").textContent = "যাচাই হচ্ছে...";
+    try { await authOps.signInWithEmailAndPassword(auth, email, pass); }
+    catch (e) { $("loginMsg").textContent = "ভুল ইমেইল বা পাসওয়ার্ড: " + e.code; }
+  };
+  window.doLogout = async () => { if (auth) await authOps.signOut(auth); };
 
-      const app = initializeApp({
-        apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
-        authDomain: pid + ".firebaseapp.com",
-        projectId: pid,
-        appId: appId
-      });
-      db = fs.getFirestore(app);
-      await signInAnonymously(getAuth(app));
-      setSyncStatus(true, "লাইভ সিঙ্ক চালু");
+  async function boot() {
+    const host = "https://" + "www.gstatic" + ".com/firebasejs/" + "10.12.2" + "/";
+    const { initializeApp } = await import(host + "firebase-app.js");
+    authOps = await import(host + "firebase-auth.js");
+    fsOps = await import(host + "firebase-firestore.js");
+    const app = initializeApp({ apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8", authDomain: pid + ".firebaseapp.com", projectId: pid, appId });
+    auth = authOps.getAuth(app); db = fsOps.getFirestore(app);
 
-      fs.onSnapshot(colFn(db, "artifacts", appId, "public", "data", "ent_queue"), (snap) => {
-        liveQueue = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        renderQueue();
-      }, (err) => setSyncStatus(false, "DB এরর: " + err.code, true));
-
-      fs.onSnapshot(colFn(db, "artifacts", appId, "public", "data", "custom_meds"), (snap) => {
-        snap.docs.forEach(d => {
-          const n = d.data().name;
-          if (n && !MED_DB.some(x => x.toLowerCase() === n.toLowerCase())) MED_DB.unshift(n);
-        });
-      });
-
-      fs.onSnapshot(colFn(db, "artifacts", appId, "public", "data", "custom_tests"), (snap) => {
-        snap.docs.forEach(d => {
-          const n = d.data().name;
-          if (n && !TEST_DB.some(x => x.toLowerCase() === n.toLowerCase())) TEST_DB.unshift(n);
-        });
-      });
-    } catch (err) {
-      setSyncStatus(false, "এরর: " + (err.code || err.message), true);
-    }
+    authOps.onAuthStateChanged(auth, user => {
+      $("lockScreen").style.display = user ? "none" : "block";
+      $("mainApp").style.display = user ? "block" : "none";
+      if (user) {
+        $("syncBadge").className = "sync-badge online";
+        $("syncText").textContent = "● সুরক্ষিত সিঙ্ক চালু";
+        fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => { liveQueue = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); renderQueue(); });
+        fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => s.docs.forEach(d => { if (d.data().name && !MED_DB.includes(d.data().name)) MED_DB.unshift(d.data().name); }));
+        fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => s.docs.forEach(d => { if (d.data().name && !TEST_DB.includes(d.data().name)) TEST_DB.unshift(d.data().name); }));
+      }
+    });
+    newPrescription();
   }
-
-  newPrescription();
-  initCloudSync();
+  boot();
 </script>
 </body>
 </html>
+
