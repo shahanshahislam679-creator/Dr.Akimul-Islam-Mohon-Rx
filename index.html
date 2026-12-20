@@ -14,27 +14,31 @@
     .sync-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #233554; color: #cbd5e1; }
     .sync-badge.online { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
     .sync-badge.error { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #172a45; color: var(--text); cursor: pointer; font-weight: 600; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #172a45; color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; }
     .btn.active, .btn-primary { background: var(--accent); color: #042f2e; border-color: var(--accent); }
     .btn-danger { background: #7f1d1d; color: #fecaca; border: none; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
-    .tab-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; }
+    .tab-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; white-space: nowrap; }
     .tab-btn.active { color: #34d399; border-bottom: 3px solid #34d399; }
     .panel { display: none; }
     .panel.active { display: block; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0a192f; color: var(--text); }
-    .queue-item, .rx-item { background: #0a192f; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+    input, select, textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0a192f; color: var(--text); font-size: 14px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { padding: 4px 10px; border-radius: 14px; background: #172a45; border: 1px solid #2d4a77; font-size: 12px; cursor: pointer; color: #bae6fd; }
+    .queue-item, .rx-item { background: #0a192f; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .pad-wrapper { background: #fff; color: #000; border-radius: 8px; padding: 20px; }
-    .pad-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f4c5c; padding-bottom: 8px; }
+    .pad-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f4c5c; padding-bottom: 8px; gap: 10px; }
+    .pad-header h3 { margin: 0; color: #0f4c5c; font-size: 17px; }
+    .pad-header small { display: block; font-size: 11px; color: #1e293b; }
     .pt-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-bottom: 1px solid #94a3b8; padding: 8px 0; font-size: 12px; }
     .pad-body { display: grid; grid-template-columns: 36% 64%; min-height: 480px; margin-top: 10px; }
     .pad-left { border-right: 1px solid #94a3b8; padding-right: 10px; font-size: 12px; }
     .pad-right { padding-left: 14px; font-size: 13px; }
     .pad-footer { border-top: 2px solid #0f4c5c; margin-top: 12px; padding-top: 8px; display: flex; justify-content: space-between; font-size: 11px; }
     .blank-pad .pad-header, .blank-pad .pad-footer { visibility: hidden; }
-    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
+    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .pad-wrapper { padding: 10mm; } }
   </style>
 </head>
 <body>
@@ -70,11 +74,11 @@
 
   <div id="panel-patient" class="panel no-print">
     <div class="grid-2">
-      <div><label>নাম</label><input id="ptName" oninput="renderPad()" /></div>
-      <div><label>বয়স</label><input id="ptAge" oninput="renderPad()" /></div>
+      <div><label>নাম</label><input id="ptName" oninput="renderPad()" placeholder="রোগীর নাম" /></div>
+      <div><label>বয়স</label><input id="ptAge" oninput="renderPad()" placeholder="যেমন: ৩৫ বছর" /></div>
       <div><label>লিঙ্গ</label><select id="ptSex" onchange="renderPad()"><option>Male</option><option>Female</option><option>Child</option></select></div>
-      <div><label>মোবাইল</label><input id="ptMobile" oninput="renderPad()" /></div>
-      <div><label>ওজন / BP</label><input id="ptBp" oninput="renderPad()" /></div>
+      <div><label>মোবাইল</label><input id="ptMobile" oninput="renderPad()" placeholder="017XXXXXXXX" /></div>
+      <div><label>ওজন / BP</label><input id="ptBp" oninput="renderPad()" placeholder="65kg / 120/80" /></div>
       <div><label>তারিখ</label><input id="ptDate" type="date" onchange="renderPad()" /></div>
     </div>
     <button class="btn btn-primary" style="margin-top:12px;" onclick="saveToCloud('waiting')">ডাক্তারের কাছে পাঠান</button>
@@ -82,17 +86,40 @@
 
   <div id="panel-oe" class="panel no-print">
     <div class="grid-2">
-      <div><label>C/C (লক্ষণ)</label><textarea id="ptCC" rows="3" oninput="renderPad()"></textarea></div>
-      <div><label>DX (রোগ নির্ণয়)</label><textarea id="ptDX" rows="3" oninput="renderPad()"></textarea></div>
+      <div>
+        <label>C/C (লক্ষণ)</label><textarea id="ptCC" rows="3" oninput="renderPad()"></textarea>
+        <div class="chip-wrap">
+          <span class="chip" onclick="appendVal('ptCC','Earache')">+ Earache</span>
+          <span class="chip" onclick="appendVal('ptCC','Nasal blockage')">+ Nasal blockage</span>
+          <span class="chip" onclick="appendVal('ptCC','Sore throat')">+ Sore throat</span>
+          <span class="chip" onclick="appendVal('ptCC','Vertigo')">+ Vertigo</span>
+        </div>
+      </div>
+      <div>
+        <label>DX (রোগ নির্ণয়)</label><textarea id="ptDX" rows="3" oninput="renderPad()"></textarea>
+        <div class="chip-wrap">
+          <span class="chip" onclick="appendVal('ptDX','CSOM')">+ CSOM</span>
+          <span class="chip" onclick="appendVal('ptDX','ASOM')">+ ASOM</span>
+          <span class="chip" onclick="appendVal('ptDX','Allergic Rhinitis')">+ Allergic Rhinitis</span>
+          <span class="chip" onclick="appendVal('ptDX','Acute Tonsillitis')">+ Tonsillitis</span>
+        </div>
+      </div>
       <div><label>O/E (Ear / Nose / Throat)</label><textarea id="ptOE" rows="3" oninput="renderPad()"></textarea></div>
-      <div><label>Investigations (টেস্ট)</label><textarea id="ptTests" rows="3" oninput="renderPad()"></textarea></div>
+      <div>
+        <label>Investigations (টেস্ট)</label><textarea id="ptTests" rows="3" oninput="renderPad()"></textarea>
+        <div class="chip-wrap">
+          <span class="chip" onclick="appendVal('ptTests','PTA')">+ PTA</span>
+          <span class="chip" onclick="appendVal('ptTests','X-Ray PNS')">+ X-Ray PNS</span>
+          <span class="chip" onclick="appendVal('ptTests','CBC, ESR, RBS')">+ CBC, ESR, RBS</span>
+        </div>
+      </div>
     </div>
   </div>
 
   <div id="panel-rx" class="panel no-print">
     <div class="grid-2">
-      <div><label>ধরন</label><select id="medType"><option>Tab.</option><option>Cap.</option><option>Syp.</option><option>Drop</option><option>Spray</option></select></div>
-      <div><label>ওষুধের নাম</label><input id="medName" /></div>
+      <div><label>ধরন</label><select id="medType"><option>Tab.</option><option>Cap.</option><option>Syp.</option><option>Nasal Spray</option><option>Ear Drop</option><option>Gargle</option></select></div>
+      <div><label>ওষুধের নাম</label><input id="medName" placeholder="ওষুধের নাম লিখুন" /></div>
       <div><label>ডোজ</label><input id="medDose" value="১+০+১" /></div>
       <div><label>সময়কাল</label><input id="medDuration" value="খাবার পর — ৭ দিন" /></div>
     </div>
@@ -101,53 +128,65 @@
   </div>
 
   <div id="panel-advice" class="panel no-print">
-    <textarea id="ptAdv" rows="3" oninput="renderPad()">১. কানে পানি ঢুকাবেন না। ২. ৭ দিন পর আসবেন।</textarea>
-    <div style="margin-top:10px; display:flex; gap:8px;">
-      <button class="btn" onclick="$('printPad').classList.toggle('blank-pad')">ফুল / ব্ল্যাংক প্যাড</button>
+    <textarea id="ptAdv" rows="3" oninput="renderPad()">১. কানে পানি ঢুকাবেন না।
+২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।
+৩. ৭ দিন পর ফলো-আপে আসবেন।</textarea>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="toggleBlankPad()">ফুল / ব্ল্যাংক প্যাড</button>
       <button class="btn btn-primary" onclick="saveToCloud('ready')">প্রেসক্রিপশন রেডি করুন</button>
     </div>
   </div>
 
   <div id="printPad" class="pad-wrapper">
     <div class="pad-header">
-      <div><strong>ডাঃ মোঃ আকিমুল ইসলাম মোহন</strong><br/><small>এমবিবিএস, বিসিএস, এমএস (ইএনটি)</small></div>
-      <div style="text-align:right;"><strong>Dr. Md. Akimul Islam Mohon</strong><br/><small>ENT Specialist & Head Neck Surgeon</small></div>
+      <div>
+        <h3>ডাঃ মোঃ আকিমুল ইসলাম মোহন</h3>
+        <small>এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (ইএনটি)</small>
+        <small>নাক, কান, গলা রোগ বিশেষজ্ঞ ও হেড নেক সার্জন</small>
+        <small>রংপুর মেডিকেল কলেজ ও হাসপাতাল, রংপুর</small>
+      </div>
+      <div style="text-align:right;">
+        <h3>Dr. Md. Akimul Islam Mohon</h3>
+        <small>MBBS, BCS (Health), MS (ENT)</small>
+        <small>ENT Specialist & Head Neck Surgeon</small>
+        <small>Rangpur Medical College & Hospital, Rangpur</small>
+      </div>
     </div>
     <div class="pt-strip">
-      <div>Name: <span id="outName"></span></div>
-      <div>Age/Sex: <span id="outAgeSex"></span></div>
-      <div>Date: <span id="outDate"></span></div>
-      <div>Mobile: <span id="outMobile"></span></div>
+      <div><strong>Name:</strong> <span id="outName"></span></div>
+      <div><strong>Age/Sex:</strong> <span id="outAgeSex"></span></div>
+      <div><strong>Date:</strong> <span id="outDate"></span></div>
+      <div><strong>Mobile:</strong> <span id="outMobile"></span></div>
     </div>
     <div class="pad-body">
       <div class="pad-left">
-        <strong>C/C:</strong><div id="outCC"></div><br/>
-        <strong>DX:</strong><div id="outDX"></div><br/>
-        <strong>O/E:</strong><div id="outOE"></div><br/>
-        <strong>Tests:</strong><div id="outTests"></div>
+        <strong>C/C:</strong><div id="outCC" style="white-space:pre-line;"></div><br/>
+        <strong>DX:</strong><div id="outDX" style="white-space:pre-line;"></div><br/>
+        <strong>O/E:</strong><div id="outOE" style="white-space:pre-line;"></div><br/>
+        <strong>Tests:</strong><div id="outTests" style="white-space:pre-line;"></div>
       </div>
       <div class="pad-right">
-        <strong style="font-size:20px;">Rx</strong>
-        <div id="outRx"></div><br/>
-        <strong>Advice:</strong><div id="outAdv"></div>
+        <strong style="font-size:20px; color:#0f4c5c;">Rx</strong>
+        <div id="outRx" style="margin-top:6px;"></div><br/>
+        <strong>Advice:</strong><div id="outAdv" style="white-space:pre-line; font-size:12px;"></div>
       </div>
     </div>
     <div class="pad-footer">
-      <div>চেম্বারঃ পপুলার কনসালটেশন সেন্টার (ভবন-৩), রংপুর</div>
-      <div><strong>ডাঃ মোঃ আকিমুল ইসলাম মোহন</strong></div>
+      <div>
+        <strong>চেম্বারঃ পপুলার কনসালটেশন সেন্টার (ভবন-৩)</strong><br/>
+        রুম নম্বর ৩০৫, ধাপ, জেল রোড, রংপুর • হটলাইনঃ ০৯৬৬৬৭৮৭৮১৩
+      </div>
+      <div style="text-align:right; align-self:flex-end;">
+        ___________________________<br/>
+        <strong>ডাঃ মোঃ আকিমুল ইসলাম মোহন</strong>
+      </div>
     </div>
   </div>
 </div>
 
 <script type="module">
-  const ver = "10.12.2";
-  const host = "https://gstatic.com" + ver + "/";
-  const { initializeApp } = await import(host + "firebase-app.js");
-  const { getAuth, signInAnonymously } = await import(host + "firebase-auth.js");
-  const { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } = await import(host + "firebase-firestore.js");
-
   let db = null, currentRole = "assistant", currentDocId = null, liveQueue = [], rxItems = [];
-  const $ = (id) => document.getElementById(id);
+  window.$ = (id) => document.getElementById(id);
   const pid = "ent-prescription-rangpur";
   const appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
 
@@ -165,6 +204,14 @@
     currentRole = r;
     $("roleAssistantBtn").classList.toggle("active", r === "assistant");
     $("roleDoctorBtn").classList.toggle("active", r === "doctor");
+  };
+
+  window.toggleBlankPad = () => $("printPad").classList.toggle("blank-pad");
+
+  window.appendVal = (id, text) => {
+    const el = $(id);
+    el.value = el.value ? el.value + ", " + text : text;
+    renderPad();
   };
 
   window.addMed = () => {
@@ -191,7 +238,7 @@
     $("outOE").textContent = $("ptOE").value;
     $("outTests").textContent = $("ptTests").value;
     $("outAdv").textContent = $("ptAdv").value;
-    $("outRx").innerHTML = rxItems.map((m, i) => `<div><strong>${i+1}. ${m.type} ${m.name}</strong> - ${m.dose} (${m.duration})</div>`).join("");
+    $("outRx").innerHTML = rxItems.map((m, i) => `<div style="margin-bottom:6px;"><strong>${i+1}. ${m.type} ${m.name}</strong><br/><span style="margin-left:14px;font-size:12px;">${m.dose} — ${m.duration}</span></div>`).join("");
   };
 
   window.newPrescription = () => {
@@ -213,7 +260,9 @@
     switchTab(currentRole === "doctor" ? "oe" : "patient");
   };
 
-  window.deletePatient = async (id) => { if (db) await deleteDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id)); };
+  let deleteFn = null, updateFn = null, addFn = null, colFn = null, docFn = null;
+
+  window.deletePatient = async (id) => { if (db && deleteFn) await deleteFn(docFn(db, "artifacts", appId, "public", "data", "ent_queue", id)); };
 
   window.saveToCloud = async (status) => {
     if (!db) return alert("ক্লাউড কানেক্ট হয়নি!");
@@ -223,8 +272,8 @@
       dx: $("ptDX").value, oe: $("ptOE").value, tests: $("ptTests").value,
       adv: $("ptAdv").value, rx: rxItems, status, updatedAt: Date.now()
     };
-    if (currentDocId) await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
-    else { payload.createdAt = Date.now(); const ref = await addDoc(collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload); currentDocId = ref.id; }
+    if (currentDocId) await updateFn(docFn(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
+    else { payload.createdAt = Date.now(); const ref = await addFn(colFn(db, "artifacts", appId, "public", "data", "ent_queue"), payload); currentDocId = ref.id; }
     alert("সফলভাবে সেভ হয়েছে!"); switchTab("queue");
   };
 
@@ -239,16 +288,26 @@
 
   async function initCloudSync() {
     try {
+      const ver = "10.12.2";
+      const gcdn = "www.gstatic";
+      const fpath = ".com/firebasejs/";
+      const host = "https://" + gcdn + fpath + ver + "/";
+      const { initializeApp } = await import(host + "firebase-app.js");
+      const { getAuth, signInAnonymously } = await import(host + "firebase-auth.js");
+      const fs = await import(host + "firebase-firestore.js");
+      colFn = fs.collection; addFn = fs.addDoc; updateFn = fs.updateDoc; deleteFn = fs.deleteDoc; docFn = fs.doc;
+
       const app = initializeApp({
         apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
         authDomain: pid + ".firebaseapp.com",
         projectId: pid,
         appId: appId
       });
-      db = getFirestore(app);
+      db = fs.getFirestore(app);
       await signInAnonymously(getAuth(app));
       setSyncStatus(true, "লাইভ সিঙ্ক চালু");
-      onSnapshot(collection(db, "artifacts", appId, "public", "data", "ent_queue"), (snap) => {
+
+      fs.onSnapshot(colFn(db, "artifacts", appId, "public", "data", "ent_queue"), (snap) => {
         liveQueue = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         renderQueue();
       }, (err) => setSyncStatus(false, "DB এরর: " + err.code, true));
