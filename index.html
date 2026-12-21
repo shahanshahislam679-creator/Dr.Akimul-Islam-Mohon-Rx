@@ -1,114 +1,340 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ENT Rx Pro | ডাঃ মোঃ আকিমুল ইসলাম মোহন</title>
-<style>
-  body { font-family: sans-serif; margin: 0; background: #f4f7f6; color: #222; }
-  header { background: #0d6efd; color: #fff; padding: 15px; text-align: center; }
-  .box { max-width: 900px; margin: 15px auto; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-  .btn { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-  .btn-blue { background: #0d6efd; color: #fff; }
-  .btn-green { background: #198754; color: #fff; }
-  input, select, textarea { width: 100%; padding: 8px; margin: 5px 0 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-  #chamberPanel { display: none; }
-  @media print { .no-print { display: none !important; } .box { box-shadow: none; margin: 0; } }
-</style>
-</head>
-<body>
-
-<header class="no-print">
-  <h2>ডাঃ মোঃ আকিমুল ইসলাম মোহন</h2>
-  <p>এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (ইএনটি) | রংপুর মেডিকেল কলেজ ও হাসপাতাল</p>
-  <button class="btn btn-green" onclick="unlockChamber()">🔒 চেম্বার আনলক (PIN: 1234)</button>
-</header>
-
-<div class="box no-print" id="publicInfo">
-  <h3>চেম্বার ও সিরিয়াল তথ্য</h3>
-  <p><strong>চেম্বার:</strong> পপুলার কনসালটেশন সেন্টার (ভবন-৩), রুম ৩০৫, রংপুর</p>
-  <p><strong>সহকারী:</strong> মোঃ শালমান (01886-786848) | মোঃ মিজান (01886-786847)</p>
-</div>
-
-<div class="box no-print" id="chamberPanel">
-  <h3>প্রেসক্রিপশন তৈরি করুন</h3>
-  <div class="grid">
-    <input id="pName" placeholder="রোগীর নাম" oninput="syncRx()">
-    <input id="pAge" placeholder="বয়স ও লিঙ্গ (যেমন: 25Y/M)" oninput="syncRx()">
-    <input id="pMobile" placeholder="মোবাইল নম্বর" oninput="syncRx()">
-    <input id="pDate" type="date" oninput="syncRx()">
-  </div>
-  <input id="pCC" placeholder="C/C (লক্ষণ: Earache, Nasal blockage...)" oninput="syncRx()">
-  <input id="pDX" placeholder="DX (রোগ নির্ণয়: CSOM, Allergic Rhinitis...)" oninput="syncRx()">
-  <input id="pTest" list="testList" placeholder="টেস্ট লিখুন..." onchange="addTest()">
-  <datalist id="testList">
-    <option value="PTA & Tympanometry"><option value="X-Ray PNS OM View"><option value="CBC, ESR, RBS"><option value="Endoscopy of Nose">
-  </datalist>
-  <div class="grid">
-    <input id="medName" list="medList" placeholder="ওষুধের নাম লিখুন...">
-    <datalist id="medList">
-      <option value="Tab. Cefuroxime 500mg"><option value="Tab. Fexofenadine 120mg"><option value="Nasal Spray Fluticasone"><option value="Ear Drop Ciprofloxacin">
-    </datalist>
-    <input id="medDose" value="১+০+১ — খাবার পর ৭ দিন">
-    <button class="btn btn-blue" onclick="addMed()">+ ওষুধ যোগ করুন</button>
-  </div>
-  <textarea id="pAdvice" rows="2" oninput="syncRx()">১. কানে পানি ঢুকাবেন না। ২. ৭ দিন পর ফলো-আপে আসবেন।</textarea>
-  <button class="btn btn-blue" onclick="window.print()">🖨️ প্রিন্ট (A4)</button>
-  <button class="btn btn-green" onclick="sendWA()">📲 WhatsApp পাঠান</button>
-</div>
-
-<div class="box" id="rxPad">
-  <div style="border-bottom:2px solid #0d6efd; padding-bottom:8px; display:flex; justify-content:space-between;">
-    <div><strong>ডাঃ মোঃ আকিমুল ইসলাম মোহন</strong><br><small>MBBS, BCS (Health), MS (ENT) | BMDC Reg: A-XXXXX</small></div>
-    <div style="text-align:right;"><small>পপুলার কনসালটেশন সেন্টার, রুম ৩০৫, রংপুর<br>সিরিয়াল: 01886-786848, 01886-786847</small></div>
-  </div>
-  <p><strong>Name:</strong> <span id="vName"></span> | <strong>Age/Sex:</strong> <span id="vAge"></span> | <strong>Date:</strong> <span id="vDate"></span></p>
-  <hr>
-  <div style="display:flex; gap:20px; min-height:350px;">
-    <div style="width:35%; border-right:1px solid #ccc; padding-right:10px;">
-      <p><strong>C/C:</strong> <span id="vCC"></span></p>
-      <p><strong>DX:</strong> <span id="vDX"></span></p>
-      <p><strong>Tests:</strong><ul id="vTests"></ul></p>
-    </div>
-    <div style="width:65%;">
-      <h3>Rx</h3>
-      <ol id="vMeds"></ol>
-      <p><strong>Advice:</strong><br><span id="vAdvice">১. কানে পানি ঢুকাবেন না। ২. ৭ দিন পর ফলো-আপে আসবেন।</span></p>
-    </div>
-  </div>
-</div>
-
-<script>
-  const CHAMBER_PIN = "1234";
-  document.getElementById('pDate').valueAsDate = new Date();
-  function unlockChamber() {
-    if (prompt("চেম্বার পিন দিন:") === CHAMBER_PIN) {
-      document.getElementById('chamberPanel').style.display = 'block';
-    } else alert("ভুল পিন!");
-  }
-  function syncRx() {
-    vName.innerText = pName.value; vAge.innerText = pAge.value;
-    vDate.innerText = pDate.value; vCC.innerText = pCC.value;
-    vDX.innerText = pDX.value; vAdvice.innerText = pAdvice.value;
-  }
-  function addTest() {
-    if (!pTest.value) return;
-    vTests.innerHTML += `<li>${pTest.value}</li>`; pTest.value = '';
-  }
-  function addMed() {
-    if (!medName.value) return;
-    vMeds.innerHTML += `<li><strong>${medName.value}</strong><br><small>${medDose.value}</small></li>`;
-    medName.value = '';
-  }
-  function sendWA() {
-    let num = pMobile.value.replace(/\D/g,'');
-    if (!num) return alert("মোবাইল নম্বর দিন");
-    if (num.startsWith('01')) num = '88' + num;
-    let msg = `Dr. Md. Akimul Islam Mohon (ENT)\nPatient: ${pName.value}\nDX: ${pDX.value}\nRx:\n${vMeds.innerText}`;
-    window.open(`https://wa.me{num}?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-  syncRx();
-</script>
-</body>
-</html>
+‎<!DOCTYPE html>
+‎<html lang="bn">
+‎<head>
+‎  <meta charset="UTF-8" />
+‎  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+‎  <title>ENT Rx Pro | ডাঃ মোঃ আকিমুল ইসলাম মোহন</title>
+‎  <style>
+‎    :root { --accent: #00a896; --bg: #0b192c; --card: #112240; --text: #e6f1ff; --muted: #8892b0; --border: #233554; }
+‎    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+‎    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+‎    .container { max-width: 1100px; margin: 0 auto; }
+‎    .header, .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+‎    .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+‎    .sync-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #233554; color: #cbd5e1; }
+‎    .sync-badge.online { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+‎    .sync-badge.error { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+‎    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #172a45; color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; }
+‎    .btn.active, .btn-primary { background: var(--accent); color: #042f2e; border-color: var(--accent); }
+‎    .btn-secondary { background: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
+‎    .btn-danger { background: #7f1d1d; color: #fecaca; border: none; padding: 6px 12px; }
+‎    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+‎    .tab-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; white-space: nowrap; }
+‎    .tab-btn.active { color: #34d399; border-bottom: 3px solid #34d399; }
+‎    .panel { display: none; }
+‎    .panel.active { display: block; }
+‎    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+‎    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+‎    input, select, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0a192f; color: var(--text); font-size: 14px; }
+‎    .ac-wrap { position: relative; }
+‎    .ac-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 99; background: #0f294a; border: 1px solid var(--accent); border-radius: 8px; max-height: 200px; overflow-y: auto; display: none; }
+‎    .ac-item { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #1e3a5f; font-size: 13.5px; color: #e2e8f0; }
+‎    .ac-item:hover { background: var(--accent); color: #042f2e; font-weight: 600; }
+‎    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+‎    .chip { padding: 4px 10px; border-radius: 14px; background: #172a45; border: 1px solid #2d4a77; font-size: 12px; cursor: pointer; color: #bae6fd; }
+‎    .queue-item, .rx-item { background: #0a192f; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+‎    .lock-screen { max-width: 400px; margin: 60px auto; background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+‎    .pad-wrapper { background: #fff; color: #000; border-radius: 8px; padding: 20px; }
+‎    .pad-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f4c5c; padding-bottom: 8px; gap: 10px; }
+‎    .pad-header h3 { margin: 0; color: #0f4c5c; font-size: 17px; }
+‎    .pad-header small { display: block; font-size: 11px; color: #1e293b; }
+‎    .pt-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-bottom: 1px solid #94a3b8; padding: 8px 0; font-size: 12px; }
+‎    .pad-body { display: grid; grid-template-columns: 36% 64%; min-height: 460px; margin-top: 10px; }
+‎    .pad-left { border-right: 1px solid #94a3b8; padding-right: 10px; font-size: 12px; }
+‎    .pad-right { padding-left: 14px; font-size: 13px; }
+‎    .pad-footer { border-top: 2px solid #0f4c5c; margin-top: 12px; padding-top: 8px; display: flex; justify-content: space-between; font-size: 11px; flex-wrap: wrap; gap: 8px; }
+‎    .blank-pad .pad-header, .blank-pad .pad-footer { visibility: hidden; }
+‎    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .pad-wrapper { padding: 10mm; } }
+‎  </style>
+‎</head>
+‎<body>
+‎<div id="lockScreen" class="lock-screen">
+‎  <h2 style="margin-top:0;color:#34d399;">🔒 ENT Rx Pro সুরক্ষিত লগইন</h2>
+‎  <p style="font-size:13px;color:#94a3b8;">ডাঃ মোঃ আকিমুল ইসলাম মোহন • চেম্বার ম্যানেজমেন্ট</p>
+‎  <div style="text-align:left;margin-top:14px;">
+‎    <label>ইমেইল (Email)</label>
+‎    <input id="loginEmail" type="email" value="drakimulislammohon48@gmail.com" />
+‎    <label style="margin-top:10px;">পাসওয়ার্ড (Password)</label>
+‎    <input id="loginPass" type="password" placeholder="আপনার পাসওয়ার্ড লিখুন" />
+‎  </div>
+‎  <button class="btn btn-primary" style="width:100%;margin-top:16px;padding:11px;" onclick="doLogin()">প্রবেশ করুন (Login)</button>
+‎  <div id="loginMsg" style="color:#f87171;font-size:12px;margin-top:10px;"></div>
+‎</div>
+‎
+‎<div id="mainApp" class="container" style="display:none;">
+‎  <div class="header no-print">
+‎    <div class="top-row">
+‎      <div>
+‎        <strong>ENT Rx Pro</strong> • ডাঃ মোঃ আকিমুল ইসলাম মোহন
+‎        <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">
+‎          স্যার: 01843786848 | সহকারী: মোঃ শালমান (01886786848 WhatsApp), মোঃ মিজান (01886786847 WhatsApp)
+‎        </div>
+‎      </div>
+‎      <div style="display:flex;gap:6px;align-items:center;">
+‎        <div id="syncBadge" class="sync-badge"><span id="syncText">● সুরক্ষিত সিঙ্ক</span></div>
+‎        <button class="btn btn-danger" onclick="doLogout()">লক / Logout</button>
+‎      </div>
+‎    </div>
+‎    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+‎      <button id="roleAssistantBtn" class="btn active" onclick="setRole('assistant')">Assistant</button>
+‎      <button id="roleDoctorBtn" class="btn" onclick="setRole('doctor')">Doctor</button>
+‎      <button class="btn" onclick="window.print()">প্রিন্ট (A4)</button>
+‎      <button class="btn" onclick="newPrescription()">নতুন</button>
+‎    </div>
+‎  </div>
+‎  <div class="tabs no-print">
+‎    <button class="tab-btn active" data-tab="queue" onclick="switchTab('queue')">সিরিয়াল (<span id="qCount">0</span>)</button>
+‎    <button class="tab-btn" data-tab="patient" onclick="switchTab('patient')">রোগী</button>
+‎    <button class="tab-btn" data-tab="oe" onclick="switchTab('oe')">লক্ষণ/O/E/টেস্ট</button>
+‎    <button class="tab-btn" data-tab="rx" onclick="switchTab('rx')">Rx ওষুধ</button>
+‎    <button class="tab-btn" data-tab="advice" onclick="switchTab('advice')">পরামর্শ</button>
+‎  </div>
+‎
+‎  <div id="panel-queue" class="panel active no-print">
+‎    <div class="top-row">
+‎      <h3 style="margin:0;">লাইভ রোগীর তালিকা</h3>
+‎      <button class="btn btn-primary" onclick="newPrescription(); switchTab('patient');">+ নতুন রোগী</button>
+‎    </div>
+‎    <div id="queueList" style="margin-top:10px;">ক্লাউড সিরিয়াল লোড হচ্ছে...</div>
+‎  </div>
+‎
+‎  <div id="panel-patient" class="panel no-print">
+‎    <div class="grid-2">
+‎      <div><label>নাম</label><input id="ptName" oninput="renderPad()" placeholder="রোগীর নাম" /></div>
+‎      <div><label>বয়স</label><input id="ptAge" oninput="renderPad()" placeholder="যেমন: ৩৫ বছর" /></div>
+‎      <div><label>লিঙ্গ</label><select id="ptSex" onchange="renderPad()"><option>Male</option><option>Female</option><option>Child</option></select></div>
+‎      <div><label>মোবাইল</label><input id="ptMobile" oninput="renderPad()" placeholder="017XXXXXXXX" /></div>
+‎      <div><label>ওজন / BP</label><input id="ptBp" oninput="renderPad()" placeholder="65kg / 120/80" /></div>
+‎      <div><label>তারিখ</label><input id="ptDate" type="date" onchange="renderPad()" /></div>
+‎    </div>
+‎    <button class="btn btn-primary" style="margin-top:12px;" onclick="saveToCloud('waiting')">ডাক্তারের কাছে পাঠান</button>
+‎  </div>
+‎
+‎  <div id="panel-oe" class="panel no-print">
+‎    <div class="grid-2">
+‎      <div>
+‎        <label>C/C (লক্ষণ)</label><textarea id="ptCC" rows="3" oninput="renderPad()"></textarea>
+‎        <div class="chip-wrap">
+‎          <span class="chip" onclick="appendVal('ptCC','Earache')">+ Earache</span>
+‎          <span class="chip" onclick="appendVal('ptCC','Nasal blockage')">+ Nasal blockage</span>
+‎          <span class="chip" onclick="appendVal('ptCC','Sore throat')">+ Sore throat</span>
+‎          <span class="chip" onclick="appendVal('ptCC','Vertigo')">+ Vertigo</span>
+‎        </div>
+‎      </div>
+‎      <div>
+‎        <label>DX (রোগ নির্ণয়)</label><textarea id="ptDX" rows="3" oninput="renderPad()"></textarea>
+‎        <div class="chip-wrap">
+‎          <span class="chip" onclick="appendVal('ptDX','CSOM')">+ CSOM</span>
+‎          <span class="chip" onclick="appendVal('ptDX','ASOM')">+ ASOM</span>
+‎          <span class="chip" onclick="appendVal('ptDX','Allergic Rhinitis')">+ Allergic Rhinitis</span>
+‎          <span class="chip" onclick="appendVal('ptDX','Tonsillitis')">+ Tonsillitis</span>
+‎        </div>
+‎      </div>
+‎      <div><label>O/E (Ear / Nose / Throat / Neck)</label><textarea id="ptOE" rows="3" oninput="renderPad()"></textarea></div>
+‎      <div>
+‎        <label>অটো টেস্ট সার্চ বা নতুন টেস্ট</label>
+‎        <div class="ac-wrap">
+‎          <input id="testSearch" placeholder="টেস্টের নাম লিখুন..." autocomplete="off" />
+‎          <div id="testAcList" class="ac-list"></div>
+‎        </div>
+‎        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+‎          <button class="btn" onclick="addCustomTestToRx()">+ টেস্ট যোগ</button>
+‎          <button class="btn btn-secondary" onclick="saveNewTestToDb()">💾 তালিকায় সেভ</button>
+‎        </div>
+‎        <textarea id="ptTests" rows="3" style="margin-top:6px;" oninput="renderPad()"></textarea>
+‎      </div>
+‎    </div>
+‎  </div>
+‎    <div id="panel-rx" class="panel no-print">
+‎    <div class="grid-2">
+‎      <div><label>ধরন</label><select id="medType"><option>Tab.</option><option>Cap.</option><option>Syp.</option><option>Nasal Spray</option><option>Ear Drop</option><option>Gargle</option></select></div>
+‎      <div>
+‎        <label>ওষুধের নাম</label>
+‎        <div class="ac-wrap">
+‎          <input id="medName" placeholder="ওষুধের নাম লিখুন..." autocomplete="off" />
+‎          <div id="medAcList" class="ac-list"></div>
+‎        </div>
+‎      </div>
+‎      <div><label>ডোজ</label><input id="medDose" value="১+০+১" /></div>
+‎      <div><label>সময়কাল</label><input id="medDuration" value="খাবার পর — ৭ দিন" /></div>
+‎    </div>
+‎    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+‎      <button class="btn btn-primary" onclick="addMed()">+ ওষুধ যোগ</button>
+‎      <button class="btn btn-secondary" onclick="saveNewMedToDb()">💾 তালিকায় সেভ</button>
+‎    </div>
+‎    <div id="rxList"></div>
+‎  </div>
+‎
+‎  <div id="panel-advice" class="panel no-print">
+‎    <textarea id="ptAdv" rows="3" oninput="renderPad()">১. কানে পানি ঢুকাবেন না।
+‎২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।
+‎৩. ৭ দিন পর ফলো-আপে আসবেন।</textarea>
+‎    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+‎      <button class="btn" onclick="toggleBlankPad()">ফুল / ব্ল্যাংক প্যাড</button>
+‎      <button class="btn btn-primary" onclick="saveToCloud('ready')">প্রেসক্রিপশন রেডি করুন</button>
+‎    </div>
+‎  </div>
+‎
+‎  <div id="printPad" class="pad-wrapper">
+‎    <div class="pad-header">
+‎      <div>
+‎        <h3>ডাঃ মোঃ আকিমুল ইসলাম মোহন</h3>
+‎        <small>এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (ইএনটি)</small>
+‎        <small>নাক, কান, গলা রোগ বিশেষজ্ঞ ও হেড-নেক ক্যান্সার সার্জন</small>
+‎        <small>রংপুর মেডিকেল কলেজ ও হাসপাতাল, রংপুর</small>
+‎      </div>
+‎      <div style="text-align:right;">
+‎        <h3>Dr. Md. Akimul Islam Mohon</h3>
+‎        <small>MBBS, BCS (Health), MS (ENT)</small>
+‎        <small>ENT Specialist & Head-Neck Cancer Surgeon</small>
+‎        <small>Rangpur Medical College & Hospital, Rangpur</small>
+‎      </div>
+‎    </div>
+‎    <div class="pt-strip">
+‎      <div><strong>Name:</strong> <span id="outName"></span></div>
+‎      <div><strong>Age/Sex:</strong> <span id="outAgeSex"></span></div>
+‎      <div><strong>Date:</strong> <span id="outDate"></span></div>
+‎      <div><strong>Mobile:</strong> <span id="outMobile"></span></div>
+‎    </div>
+‎    <div class="pad-body">
+‎      <div class="pad-left">
+‎        <strong>C/C:</strong><div id="outCC" style="white-space:pre-line;"></div><br/>
+‎        <strong>DX:</strong><div id="outDX" style="white-space:pre-line;"></div><br/>
+‎        <strong>O/E:</strong><div id="outOE" style="white-space:pre-line;"></div><br/>
+‎        <strong>Tests:</strong><div id="outTests" style="white-space:pre-line;"></div>
+‎      </div>
+‎      <div class="pad-right">
+‎        <strong style="font-size:20px;color:#0f4c5c;">Rx</strong>
+‎        <div id="outRx" style="margin-top:6px;"></div><br/>
+‎        <strong>Advice:</strong><div id="outAdv" style="white-space:pre-line;font-size:12px;"></div>
+‎      </div>
+‎    </div>
+‎    <div class="pad-footer">
+‎      <div>
+‎        <strong>চেম্বারঃ পপুলার কনসালটেশন সেন্টার (ভবন-৩), রুম ৩০৫, রংপুর</strong><br/>
+‎        <strong>অপারেশনের বিষয়ে বিস্তারিত তথ্য জানতে যোগাযোগ করুন (চেম্বার সহকারী):</strong><br/>
+‎        মোঃ শালমান: ০১৮৮৬-৭৮৬৮৪৮ (WhatsApp) | মোঃ মিজান: ০১৮৮৬-৭৮৬৮৪৭ (WhatsApp)<br/>
+‎        <strong>ডাঃ মোঃ আকিমুল ইসলাম স্যার:</strong> ০১৮৪৩-৭৮৬৮৪৮
+‎      </div>
+‎      <div style="text-align:right;align-self:flex-end;">
+‎        ___________________________<br/>
+‎        <strong>ডাঃ মোঃ আকিমুল ইসলাম মোহন</strong>
+‎      </div>
+‎    </div>
+‎  </div>
+‎</div>
+‎
+‎<script type="module">
+‎  let MED_DB = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
+‎  let TEST_DB = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
+‎  let db = null, auth = null, currentRole = "assistant", currentDocId = null, liveQueue = [], rxItems = [];
+‎  let fsOps = {}, authOps = {};
+‎  window.$ = (id) => document.getElementById(id);
+‎  const pid = "ent-prescription-rangpur", appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
+‎
+‎  function bindAC(inId, boxId, getList, onPick) {
+‎    const inp = $(inId), box = $(boxId);
+‎    inp.addEventListener("input", () => {
+‎      const q = inp.value.trim().toLowerCase();
+‎      box.innerHTML = "";
+‎      if (!q) { box.style.display = "none"; return; }
+‎      const m = getList().filter(x => x.toLowerCase().includes(q)).slice(0, 12);
+‎      if (!m.length) { box.style.display = "none"; return; }
+‎      m.forEach(item => {
+‎        const d = document.createElement("div");
+‎        d.className = "ac-item"; d.textContent = item;
+‎        d.onclick = () => { onPick(item); box.style.display = "none"; };
+‎        box.appendChild(d);
+‎      });
+‎      box.style.display = "block";
+‎    });
+‎  }
+‎  bindAC("medName", "medAcList", () => MED_DB, v => $("medName").value = v);
+‎  bindAC("testSearch", "testAcList", () => TEST_DB, v => { $("testSearch").value = ""; appendVal("ptTests", v); });
+‎
+‎  window.switchTab = t => {
+‎    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+‎    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
+‎  };
+‎  window.setRole = r => { currentRole = r; $("roleAssistantBtn").classList.toggle("active", r === "assistant"); $("roleDoctorBtn").classList.toggle("active", r === "doctor"); };
+‎  window.toggleBlankPad = () => $("printPad").classList.toggle("blank-pad");
+‎  window.appendVal = (id, t) => { const el = $(id); el.value = el.value ? el.value + "\n• " + t : "• " + t; renderPad(); };
+‎  window.addCustomTestToRx = () => { const v = $("testSearch").value.trim(); if (v) { $("testSearch").value = ""; appendVal("ptTests", v); } };
+‎  window.addMed = () => { const n = $("medName").value.trim(); if (!n) return; rxItems.push({ type: $("medType").value, name: n, dose: $("medDose").value, duration: $("medDuration").value }); $("medName").value = ""; renderRx(); renderPad(); };
+‎  window.removeMed = i => { rxItems.splice(i, 1); renderRx(); renderPad(); };
+‎  function renderRx() { $("rxList").innerHTML = rxItems.map((m, i) => `<div class="rx-item"><span>${i+1}. ${m.type} ${m.name} (${m.dose})</span><button class="btn btn-danger" onclick="removeMed(${i})">✕</button></div>`).join(""); }
+‎
+‎  window.renderPad = () => {
+‎    $("outName").textContent = $("ptName").value; $("outAgeSex").textContent = $("ptAge").value + " / " + $("ptSex").value;
+‎    $("outDate").textContent = $("ptDate").value; $("outMobile").textContent = $("ptMobile").value;
+‎    $("outCC").textContent = $("ptCC").value; $("outDX").textContent = $("ptDX").value; $("outOE").textContent = $("ptOE").value;
+‎    $("outTests").textContent = $("ptTests").value; $("outAdv").textContent = $("ptAdv").value;
+‎    $("outRx").innerHTML = rxItems.map((m, i) => `<div style="margin-bottom:6px;"><strong>${i+1}. ${m.type} ${m.name}</strong><br/><span style="margin-left:14px;font-size:12px;">${m.dose} — ${m.duration}</span></div>`).join("");
+‎  };
+‎
+‎  window.newPrescription = () => {
+‎    currentDocId = null; ["ptName","ptAge","ptMobile","ptBp","ptCC","ptDX","ptOE","ptTests"].forEach(id => $(id).value = "");
+‎    $("ptDate").value = new Date().toISOString().split("T")[0]; rxItems = []; renderRx(); renderPad();
+‎  };
+‎
+‎  window.loadPatient = id => {
+‎    const p = liveQueue.find(x => x.id === id); if (!p) return; currentDocId = p.id;
+‎    $("ptName").value = p.name || ""; $("ptAge").value = p.age || ""; $("ptSex").value = p.sex || "Male";
+‎    $("ptMobile").value = p.mobile || ""; $("ptDate").value = p.date || ""; $("ptCC").value = p.cc || "";
+‎    $("ptDX").value = p.dx || ""; $("ptOE").value = p.oe || ""; $("ptTests").value = p.tests || "";
+‎    $("ptAdv").value = p.adv || $("ptAdv").value; rxItems = p.rx || []; renderRx(); renderPad();
+‎    switchTab(currentRole === "doctor" ? "oe" : "patient");
+‎  };
+‎
+‎  window.saveNewMedToDb = async () => { const n = $("medName").value.trim(); if (!n) return alert("ওষুধের নাম লিখুন"); MED_DB.unshift(n); if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n }); alert("ওষুধ স্থায়ীভাবে সেভ হয়েছে!"); };
+‎  window.saveNewTestToDb = async () => { const n = $("testSearch").value.trim(); if (!n) return alert("টেস্টের নাম লিখুন"); TEST_DB.unshift(n); appendVal("ptTests", n); $("testSearch").value = ""; if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n }); alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!"); };
+‎  window.deletePatient = async id => { if (db) await fsOps.deleteDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id)); };
+‎
+‎  window.saveToCloud = async status => {
+‎    if (!db) return alert("লগইন করা নেই!");
+‎    const payload = { name: $("ptName").value || "Unnamed", age: $("ptAge").value, sex: $("ptSex").value, mobile: $("ptMobile").value, date: $("ptDate").value, cc: $("ptCC").value, dx: $("ptDX").value, oe: $("ptOE").value, tests: $("ptTests").value, adv: $("ptAdv").value, rx: rxItems, status, updatedAt: Date.now() };
+‎    if (currentDocId) await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
+‎    else { payload.createdAt = Date.now(); const r = await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload); currentDocId = r.id; }
+‎    alert("সফলভাবে সেভ হয়েছে!"); switchTab("queue");
+‎  };
+‎
+‎  function renderQueue() {
+‎    $("qCount").textContent = liveQueue.length;
+‎    $("queueList").innerHTML = liveQueue.length ? liveQueue.map(p => `<div class="queue-item"><div><strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.status === 'ready' ? '✅ রেডি' : '⏳ অপেক্ষমাণ'}</small></div><div><button class="btn btn-primary" onclick="loadPatient('${p.id}')">খুলুন</button> <button class="btn btn-danger" onclick="deletePatient('${p.id}')">✕</button></div></div>`).join("") : "<p>সিরিয়ালে কোনো রোগী নেই।</p>";
+‎  }
+‎
+‎  window.doLogin = async () => {
+‎    const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
+‎    $("loginMsg").textContent = "যাচাই হচ্ছে...";
+‎    try { await authOps.signInWithEmailAndPassword(auth, email, pass); }
+‎    catch (e) { $("loginMsg").textContent = "ভুল ইমেইল বা পাসওয়ার্ড: " + e.code; }
+‎  };
+‎  window.doLogout = async () => { if (auth) await authOps.signOut(auth); };
+‎
+‎  async function boot() {
+‎    const host = "https://" + "www.gstatic" + ".com/firebasejs/" + "10.12.2" + "/";
+‎    const { initializeApp } = await import(host + "firebase-app.js");
+‎    authOps = await import(host + "firebase-auth.js");
+‎    fsOps = await import(host + "firebase-firestore.js");
+‎    const app = initializeApp({ apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8", authDomain: pid + ".firebaseapp.com", projectId: pid, appId });
+‎    auth = authOps.getAuth(app); db = fsOps.getFirestore(app);
+‎
+‎    authOps.onAuthStateChanged(auth, user => {
+‎      $("lockScreen").style.display = user ? "none" : "block";
+‎      $("mainApp").style.display = user ? "block" : "none";
+‎      if (user) {
+‎        $("syncBadge").className = "sync-badge online";
+‎        $("syncText").textContent = "● সুরক্ষিত সিঙ্ক চালু";
+‎        fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => { liveQueue = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); renderQueue(); });
+‎        fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => s.docs.forEach(d => { if (d.data().name && !MED_DB.includes(d.data().name)) MED_DB.unshift(d.data().name); }));
+‎        fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => s.docs.forEach(d => { if (d.data().name && !TEST_DB.includes(d.data().name)) TEST_DB.unshift(d.data().name); }));
+‎      }
+‎    });
+‎    newPrescription();
+‎  }
+‎  boot();
+‎</script>
+‎</body>
+‎</html>
+‎
+‎
