@@ -99,6 +99,7 @@
       <button class="tab-btn" data-tab="rx" onclick="switchTab('rx')">Rx ওষুধ</button>
       <button class="tab-btn" data-tab="advice" onclick="switchTab('advice')">পরামর্শ</button>
       <button class="tab-btn" data-tab="history" onclick="switchTab('history')">পুরনো রেকর্ড (<span id="hCount">0</span>)</button>
+      <button class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">ওষুধ/টেস্ট তালিকা</button>
     </div>
 
     <div id="panel-queue" class="panel active no-print">
@@ -193,6 +194,33 @@
       <div id="historyList" style="margin-top:10px;"></div>
     </div>
 
+    <div id="panel-catalog" class="panel no-print">
+      <div class="grid-2">
+        <div>
+          <div class="top-row">
+            <h3 style="margin:0;">ওষুধের বানান এডিট / ডিলিট</h3>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="catMedInput" placeholder="নতুন ওষুধ যোগ করুন..." />
+            <button class="btn btn-primary" onclick="addCatalogItem('med')">যোগ</button>
+          </div>
+          <input id="catMedSearch" style="margin-top:8px;" placeholder="ওষুধ খুঁজুন..." oninput="renderCatalog()" />
+          <div id="catMedList" style="max-height:360px;overflow-y:auto;margin-top:6px;"></div>
+        </div>
+        <div>
+          <div class="top-row">
+            <h3 style="margin:0;">টেস্টের বানান এডিট / ডিলিট</h3>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="catTestInput" placeholder="নতুন টেস্ট যোগ করুন..." />
+            <button class="btn btn-primary" onclick="addCatalogItem('test')">যোগ</button>
+          </div>
+          <input id="catTestSearch" style="margin-top:8px;" placeholder="টেস্ট খুঁজুন..." oninput="renderCatalog()" />
+          <div id="catTestList" style="max-height:360px;overflow-y:auto;margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
     <div id="printPad" class="pad-wrapper">
       <div class="pad-header">
         <div>
@@ -245,13 +273,27 @@
 
 <script type="module">
   const DEFAULT_ADVICE = "১. কানে পানি ঢুকাবেন না।\n২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।\n৩. ৭ দিন পর ফলো-আপে আসবেন।";
-  let MED_DB = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
-  let TEST_DB = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
+  const DEFAULT_MEDS = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
+  const DEFAULT_TESTS = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
+  
+  let customMedDocs = [], customTestDocs = [], hiddenDefaults = [];
   let db = null, auth = null, currentRole = "assistant", currentDocId = null, liveQueue = [], rxItems = [];
   let fsOps = {}, authOps = {}, unsubs = [];
 
   window.$ = (id) => document.getElementById(id);
   const pid = "ent-prescription-rangpur", appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
+
+  function getActiveMeds() {
+    const customNames = customMedDocs.map(d => d.name);
+    const defaults = DEFAULT_MEDS.filter(n => !hiddenDefaults.includes("med:" + n) && !customNames.includes(n));
+    return [...customNames, ...defaults];
+  }
+
+  function getActiveTests() {
+    const customNames = customTestDocs.map(d => d.name);
+    const defaults = DEFAULT_TESTS.filter(n => !hiddenDefaults.includes("test:" + n) && !customNames.includes(n));
+    return [...customNames, ...defaults];
+  }
 
   function setSyncStatus(mode, text) {
     $("syncBadge").className = "sync-badge" + (mode ? " " + mode : "");
@@ -280,12 +322,13 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".ac-wrap")) box.style.display = "none"; });
   }
 
-  bindAC("medName", "medAcList", () => MED_DB, v => $("medName").value = v);
-  bindAC("testSearch", "testAcList", () => TEST_DB, v => { $("testSearch").value = ""; appendVal("ptTests", v); });
+  bindAC("medName", "medAcList", getActiveMeds, v => $("medName").value = v);
+  bindAC("testSearch", "testAcList", getActiveTests, v => { $("testSearch").value = ""; appendVal("ptTests", v); });
 
   window.switchTab = t => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
+    if (t === "catalog") renderCatalog();
   };
 
   window.setRole = r => {
@@ -363,7 +406,6 @@
   window.saveNewMedToDb = async () => {
     const n = $("medName").value.trim();
     if (!n) return alert("ওষুধের নাম লিখুন");
-    if (!MED_DB.includes(n)) MED_DB.unshift(n);
     if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n });
     alert("ওষুধ স্থায়ীভাবে সেভ হয়েছে!");
   };
@@ -371,11 +413,67 @@
   window.saveNewTestToDb = async () => {
     const n = $("testSearch").value.trim();
     if (!n) return alert("টেস্টের নাম লিখুন");
-    if (!TEST_DB.includes(n)) TEST_DB.unshift(n);
     appendVal("ptTests", n);
     $("testSearch").value = "";
     if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n });
     alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!");
+  };
+
+  window.addCatalogItem = async (type) => {
+    const inp = $(type === "med" ? "catMedInput" : "catTestInput");
+    const n = inp.value.trim();
+    if (!n || !db) return;
+    const col = type === "med" ? "custom_meds" : "custom_tests";
+    await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", col), { name: n });
+    inp.value = "";
+  };
+
+  window.editCatalogItem = async (type, docId, oldName) => {
+    const newName = prompt("সঠিক বানানটি লিখুন:", oldName);
+    if (!newName || !newName.trim() || newName.trim() === oldName || !db) return;
+    const clean = newName.trim();
+    const col = type === "med" ? "custom_meds" : "custom_tests";
+    if (docId) {
+      await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", col, docId), { name: clean });
+    } else {
+      await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "hidden_defaults"), { key: type + ":" + oldName });
+      await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", col), { name: clean });
+    }
+  };
+
+  window.deleteCatalogItem = async (type, docId, name) => {
+    if (!db || !confirm(`"${name}" তালিকা থেকে মুছে ফেলবেন?`)) return;
+    const col = type === "med" ? "custom_meds" : "custom_tests";
+    if (docId) {
+      await fsOps.deleteDoc(fsOps.doc(db, "artifacts", appId, "public", "data", col, docId));
+    } else {
+      await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "hidden_defaults"), { key: type + ":" + name });
+    }
+  };
+
+  window.renderCatalog = () => {
+    const mq = ($("catMedSearch")?.value || "").trim().toLowerCase();
+    const tq = ($("catTestSearch")?.value || "").trim().toLowerCase();
+
+    const allMeds = [
+      ...customMedDocs.map(d => ({ id: d.id, name: d.name })),
+      ...DEFAULT_MEDS.filter(n => !hiddenDefaults.includes("med:" + n) && !customMedDocs.some(d => d.name === n)).map(n => ({ id: "", name: n }))
+    ].filter(x => !mq || x.name.toLowerCase().includes(mq));
+
+    const allTests = [
+      ...customTestDocs.map(d => ({ id: d.id, name: d.name })),
+      ...DEFAULT_TESTS.filter(n => !hiddenDefaults.includes("test:" + n) && !customTestDocs.some(d => d.name === n)).map(n => ({ id: "", name: n }))
+    ].filter(x => !tq || x.name.toLowerCase().includes(tq));
+
+    $("catMedList").innerHTML = allMeds.map(m => {
+      const safe = m.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `<div class="rx-item"><span>${m.name}</span><div style="display:flex;gap:4px;"><button class="btn btn-secondary" onclick="editCatalogItem('med','${m.id}','${safe}')">এডিট</button><button class="btn btn-danger" onclick="deleteCatalogItem('med','${m.id}','${safe}')">✕</button></div></div>`;
+    }).join("");
+
+    $("catTestList").innerHTML = allTests.map(t => {
+      const safe = t.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `<div class="rx-item"><span>${t.name}</span><div style="display:flex;gap:4px;"><button class="btn btn-secondary" onclick="editCatalogItem('test','${t.id}','${safe}')">এডিট</button><button class="btn btn-danger" onclick="deleteCatalogItem('test','${t.id}','${safe}')">✕</button></div></div>`;
+    }).join("");
   };
 
   window.archivePatient = async id => {
@@ -496,10 +594,16 @@
           renderHistory();
         }, onErr));
         unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => {
-          s.docs.forEach(d => { const name = d.data().name; if (name && !MED_DB.includes(name)) MED_DB.unshift(name); });
+          customMedDocs = s.docs.map(d => ({ id: d.id, name: d.data().name })).filter(x => x.name);
+          renderCatalog();
         }, onErr));
         unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => {
-          s.docs.forEach(d => { const name = d.data().name; if (name && !TEST_DB.includes(name)) TEST_DB.unshift(name); });
+          customTestDocs = s.docs.map(d => ({ id: d.id, name: d.data().name })).filter(x => x.name);
+          renderCatalog();
+        }, onErr));
+        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "hidden_defaults"), s => {
+          hiddenDefaults = s.docs.map(d => d.data().key).filter(Boolean);
+          renderCatalog();
         }, onErr));
       });
     } catch (e) {
