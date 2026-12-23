@@ -57,7 +57,6 @@
   </style>
 </head>
 <body>
-
   <div id="lockScreen" class="lock-screen">
     <h2 style="margin-top:0;color:#34d399;">🔒 ENT Rx Pro সুরক্ষিত লগইন</h2>
     <p style="font-size:13px;color:#94a3b8;">ডাঃ মোঃ আকিমুল ইসলাম মোহন • চেম্বার ম্যানেজমেন্ট</p>
@@ -245,27 +244,14 @@
   </div>
 
 <script type="module">
-  const cdn = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/";
-  const { initializeApp } = await import(cdn + "firebase-app.js");
-  const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
-  const { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } = await import(cdn + "firebase-firestore.js");
-
   const DEFAULT_ADVICE = "১. কানে পানি ঢুকাবেন না।\n২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।\n৩. ৭ দিন পর ফলো-আপে আসবেন।";
   let MED_DB = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
   let TEST_DB = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
-  let currentRole = "assistant", currentDocId = null, allPatients = [], rxItems = [], unsubs = [];
+  let db = null, auth = null, currentRole = "assistant", currentDocId = null, liveQueue = [], rxItems = [];
+  let fsOps = {}, authOps = {}, unsubs = [];
 
   window.$ = (id) => document.getElementById(id);
   const pid = "ent-prescription-rangpur", appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
-
-  const app = initializeApp({
-    apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
-    authDomain: pid + ".firebaseapp.com",
-    projectId: pid,
-    appId
-  });
-  const auth = getAuth(app);
-  const db = getFirestore(app);
 
   function setSyncStatus(mode, text) {
     $("syncBadge").className = "sync-badge" + (mode ? " " + mode : "");
@@ -354,7 +340,7 @@
   };
 
   window.loadPatient = id => {
-    const p = allPatients.find(x => x.id === id);
+    const p = liveQueue.find(x => x.id === id);
     if (!p) return;
     currentDocId = p.id;
     $("ptName").value = p.name || "";
@@ -378,7 +364,7 @@
     const n = $("medName").value.trim();
     if (!n) return alert("ওষুধের নাম লিখুন");
     if (!MED_DB.includes(n)) MED_DB.unshift(n);
-    await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n });
+    if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n });
     alert("ওষুধ স্থায়ীভাবে সেভ হয়েছে!");
   };
 
@@ -388,36 +374,32 @@
     if (!TEST_DB.includes(n)) TEST_DB.unshift(n);
     appendVal("ptTests", n);
     $("testSearch").value = "";
-    await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n });
+    if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n });
     alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!");
   };
 
   window.archivePatient = async id => {
-    if (!confirm("এই রোগীকে লাইভ সিরিয়াল থেকে সরিয়ে পুরনো রেকর্ডে রাখবেন?")) return;
-    await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
-      status: "archived",
-      updatedAt: Date.now()
-    });
+    if (!db || !confirm("এই রোগীকে লাইভ সিরিয়াল থেকে সরিয়ে পুরনো রেকর্ডে রাখবেন?")) return;
+    await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id), { status: "archived", updatedAt: Date.now() });
     if (currentDocId === id) newPrescription();
   };
 
   window.restorePatient = async id => {
-    await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
-      status: "waiting",
-      updatedAt: Date.now()
-    });
+    if (!db) return;
+    await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id), { status: "waiting", updatedAt: Date.now() });
     switchTab("queue");
   };
 
-  window.permanentDelete = async (id, name) => {
+  window.deletePatient = async (id, name) => {
     if (currentRole !== "doctor") return alert("শুধুমাত্র Doctor মোডে স্থায়ী ডিলিট করা যাবে।");
     const check = prompt(`রোগী "${name}"-এর তথ্য স্থায়ীভাবে মুছতে চাইলে DELETE লিখুন:`);
     if (check !== "DELETE") return;
-    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id));
+    await fsOps.deleteDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id));
     if (currentDocId === id) newPrescription();
   };
 
   window.saveToCloud = async status => {
+    if (!db) return alert("লগইন করা নেই!");
     const payload = {
       name: $("ptName").value.trim() || "Unnamed",
       age: $("ptAge").value.trim(),
@@ -435,10 +417,10 @@
       updatedAt: Date.now()
     };
     if (currentDocId) {
-      await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
+      await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
     } else {
       payload.createdAt = Date.now();
-      const r = await addDoc(collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload);
+      const r = await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload);
       currentDocId = r.id;
     }
     alert("সফলভাবে সেভ হয়েছে!");
@@ -446,34 +428,29 @@
   };
 
   function renderQueue() {
-    const activeList = allPatients.filter(p => p.status !== "archived");
+    const activeList = liveQueue.filter(p => p.status !== "archived");
     $("qCount").textContent = activeList.length;
     $("queueList").innerHTML = activeList.length ? activeList.map(p => `
       <div class="queue-item">
-        <div>
-          <strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.date || ""}</small> •
-          <small>${p.status === 'ready' ? '✅ রেডি' : '⏳ অপেক্ষমাণ'}</small>
-        </div>
+        <div><strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.status === 'ready' ? '✅ রেডি' : '⏳ অপেক্ষমাণ'}</small></div>
         <div>
           <button class="btn btn-primary" onclick="loadPatient('${p.id}')">খুলুন</button>
-          <button class="btn btn-secondary" title="সিরিয়াল থেকে সরান" onclick="archivePatient('${p.id}')">সিরিয়াল শেষ ✓</button>
+          <button class="btn btn-secondary" onclick="archivePatient('${p.id}')">সিরিয়াল শেষ ✓</button>
         </div>
       </div>`).join("") : "<p>সিরিয়ালে কোনো রোগী নেই।</p>";
   }
 
   window.renderHistory = () => {
     const q = ($("historySearch")?.value || "").trim().toLowerCase();
-    const archivedList = allPatients.filter(p => p.status === "archived" && (!q || (p.name || "").toLowerCase().includes(q) || (p.mobile || "").includes(q)));
-    $("hCount").textContent = allPatients.filter(p => p.status === "archived").length;
+    const archivedList = liveQueue.filter(p => p.status === "archived" && (!q || (p.name || "").toLowerCase().includes(q) || (p.mobile || "").includes(q)));
+    $("hCount").textContent = liveQueue.filter(p => p.status === "archived").length;
     $("historyList").innerHTML = archivedList.length ? archivedList.map(p => `
       <div class="queue-item">
-        <div>
-          <strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.mobile || "মোবাইল নেই"}</small> • <small>${p.date || ""}</small>
-        </div>
+        <div><strong>${p.name}</strong> (${p.age || "-"}) • <small>${p.mobile || "মোবাইল নেই"}</small> • <small>${p.date || ""}</small></div>
         <div>
           <button class="btn btn-primary" onclick="loadPatient('${p.id}')">প্রেসক্রিপশন দেখুন</button>
           <button class="btn" onclick="restorePatient('${p.id}')">সিরিয়ালে নিন</button>
-          ${currentRole === 'doctor' ? `<button class="btn btn-danger" onclick="permanentDelete('${p.id}', '${(p.name || '').replace(/'/g, '')}')">স্থায়ী ডিলিট</button>` : ''}
+          ${currentRole === 'doctor' ? `<button class="btn btn-danger" onclick="deletePatient('${p.id}', '${(p.name || '').replace(/'/g, '')}')">স্থায়ী ডিলিট</button>` : ''}
         </div>
       </div>`).join("") : "<p>পুরনো কোনো রেকর্ড পাওয়া যায়নি।</p>";
   };
@@ -482,37 +459,55 @@
     const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
     $("loginMsg").textContent = "যাচাই হচ্ছে...";
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
+      await authOps.signInWithEmailAndPassword(auth, email, pass);
       $("loginMsg").textContent = "";
     } catch (e) {
       $("loginMsg").textContent = "ভুল ইমেইল বা পাসওয়ার্ড: " + (e.code || e.message);
     }
   };
 
-  window.doLogout = async () => { await signOut(auth); };
+  window.doLogout = async () => { if (auth) await authOps.signOut(auth); };
   function detachListeners() { unsubs.forEach(fn => fn()); unsubs = []; }
 
-  onAuthStateChanged(auth, user => {
-    detachListeners();
-    $("lockScreen").style.display = user ? "none" : "block";
-    $("mainApp").style.display = user ? "block" : "none";
-    if (!user) return;
-    setSyncStatus("online", "● সুরক্ষিত সিঙ্ক চালু");
-    const onErr = () => setSyncStatus("error", "● সিঙ্ক সমস্যা");
-    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => {
-      allPatients = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      renderQueue();
-      renderHistory();
-    }, onErr));
-    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => {
-      s.docs.forEach(d => { const name = d.data().name; if (name && !MED_DB.includes(name)) MED_DB.unshift(name); });
-    }, onErr));
-    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => {
-      s.docs.forEach(d => { const name = d.data().name; if (name && !TEST_DB.includes(name)) TEST_DB.unshift(name); });
-    }, onErr));
-  });
-
-  newPrescription();
+  async function boot() {
+    try {
+      const host = ["https://www", "gstatic", "com/firebasejs/10.12.2/"].join(".");
+      const { initializeApp } = await import(host + "firebase-app.js");
+      authOps = await import(host + "firebase-auth.js");
+      fsOps = await import(host + "firebase-firestore.js");
+      const app = initializeApp({
+        apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
+        authDomain: pid + ".firebaseapp.com",
+        projectId: pid,
+        appId
+      });
+      auth = authOps.getAuth(app);
+      db = fsOps.getFirestore(app);
+      authOps.onAuthStateChanged(auth, user => {
+        detachListeners();
+        $("lockScreen").style.display = user ? "none" : "block";
+        $("mainApp").style.display = user ? "block" : "none";
+        if (!user) return;
+        setSyncStatus("online", "● সুরক্ষিত সিঙ্ক চালু");
+        const onErr = () => setSyncStatus("error", "● সিঙ্ক সমস্যা");
+        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => {
+          liveQueue = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderQueue();
+          renderHistory();
+        }, onErr));
+        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => {
+          s.docs.forEach(d => { const name = d.data().name; if (name && !MED_DB.includes(name)) MED_DB.unshift(name); });
+        }, onErr));
+        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => {
+          s.docs.forEach(d => { const name = d.data().name; if (name && !TEST_DB.includes(name)) TEST_DB.unshift(name); });
+        }, onErr));
+      });
+    } catch (e) {
+      setSyncStatus("error", "● অফলাইন / লোড ত্রুটি");
+    }
+    newPrescription();
+  }
+  boot();
 </script>
 </body>
 </html>
