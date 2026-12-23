@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ENT Rx Pro | ডাঃ মোঃ আকিমুল ইসলাম মোহন</title>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
   <style>
     :root { --accent: #00a896; --bg: #0b192c; --card: #112240; --text: #e6f1ff; --muted: #8892b0; --border: #233554; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -244,27 +247,24 @@
     </div>
   </div>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
-  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://gstatic.com";
-
+<script>
   const DEFAULT_ADVICE = "১. কানে পানি ঢুকাবেন না।\n২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।\n৩. ৭ দিন পর ফলো-আপে আসবেন।";
   let MED_DB = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
   let TEST_DB = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
   let currentRole = "assistant", currentDocId = null, allPatients = [], rxItems = [], unsubs = [];
 
-  window.$ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
   const pid = "ent-prescription-rangpur", appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
 
-  const app = initializeApp({
+  firebase.initializeApp({
     apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
     authDomain: pid + ".firebaseapp.com",
     projectId: pid,
-    appId
+    appId: appId
   });
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const baseRef = db.collection("artifacts").doc(appId).collection("public").doc("data");
 
   function setSyncStatus(mode, text) {
     $("syncBadge").className = "sync-badge" + (mode ? " " + mode : "");
@@ -296,37 +296,37 @@
   bindAC("medName", "medAcList", () => MED_DB, v => $("medName").value = v);
   bindAC("testSearch", "testAcList", () => TEST_DB, v => { $("testSearch").value = ""; appendVal("ptTests", v); });
 
-  window.switchTab = t => {
+  function switchTab(t) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
-  };
+  }
 
-  window.setRole = r => {
+  function setRole(r) {
     currentRole = r;
     $("roleAssistantBtn").classList.toggle("active", r === "assistant");
     $("roleDoctorBtn").classList.toggle("active", r === "doctor");
     renderHistory();
-  };
+  }
 
-  window.toggleBlankPad = () => $("printPad").classList.toggle("blank-pad");
-  window.appendVal = (id, t) => { const el = $(id); el.value = el.value ? el.value + "\n• " + t : "• " + t; renderPad(); };
-  window.addCustomTestToRx = () => { const v = $("testSearch").value.trim(); if (v) { $("testSearch").value = ""; appendVal("ptTests", v); } };
+  function toggleBlankPad() { $("printPad").classList.toggle("blank-pad"); }
+  function appendVal(id, t) { const el = $(id); el.value = el.value ? el.value + "\n• " + t : "• " + t; renderPad(); }
+  function addCustomTestToRx() { const v = $("testSearch").value.trim(); if (v) { $("testSearch").value = ""; appendVal("ptTests", v); } }
 
-  window.addMed = () => {
+  function addMed() {
     const n = $("medName").value.trim();
     if (!n) return;
     rxItems.push({ type: $("medType").value, name: n, dose: $("medDose").value, duration: $("medDuration").value });
     $("medName").value = "";
     renderRx();
     renderPad();
-  };
+  }
 
-  window.removeMed = i => { rxItems.splice(i, 1); renderRx(); renderPad(); };
+  function removeMed(i) { rxItems.splice(i, 1); renderRx(); renderPad(); }
   function renderRx() {
     $("rxList").innerHTML = rxItems.map((m, i) => `<div class="rx-item"><span>${i+1}. ${m.type} ${m.name} (${m.dose})</span><button class="btn btn-danger" onclick="removeMed(${i})">✕</button></div>`).join("");
   }
 
-  window.renderPad = () => {
+  function renderPad() {
     const age = $("ptAge").value.trim(), sex = $("ptSex").value;
     $("outName").textContent = $("ptName").value;
     $("outAgeSex").textContent = age ? `${age} / ${sex}` : sex;
@@ -339,9 +339,9 @@
     $("outTests").textContent = $("ptTests").value;
     $("outAdv").textContent = $("ptAdv").value;
     $("outRx").innerHTML = rxItems.map((m, i) => `<div style="margin-bottom:6px;"><strong>${i+1}. ${m.type} ${m.name}</strong><br/><span style="margin-left:14px;font-size:12px;">${m.dose} — ${m.duration}</span></div>`).join("");
-  };
+  }
 
-  window.newPrescription = () => {
+  function newPrescription() {
     currentDocId = null;
     ["ptName","ptAge","ptMobile","ptBp","ptCC","ptDX","ptOE","ptTests"].forEach(id => $(id).value = "");
     $("ptSex").value = "Male";
@@ -350,9 +350,9 @@
     rxItems = [];
     renderRx();
     renderPad();
-  };
+  }
 
-  window.loadPatient = id => {
+  function loadPatient(id) {
     const p = allPatients.find(x => x.id === id);
     if (!p) return;
     currentDocId = p.id;
@@ -371,52 +371,46 @@
     renderRx();
     renderPad();
     switchTab(currentRole === "doctor" ? "oe" : "patient");
-  };
+  }
 
-  window.saveNewMedToDb = async () => {
+  async function saveNewMedToDb() {
     const n = $("medName").value.trim();
     if (!n) return alert("ওষুধের নাম লিখুন");
     if (!MED_DB.includes(n)) MED_DB.unshift(n);
-    await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n });
+    await baseRef.collection("custom_meds").add({ name: n });
     alert("ওষুধ স্থায়ীভাবে সেভ হয়েছে!");
-  };
+  }
 
-  window.saveNewTestToDb = async () => {
+  async function saveNewTestToDb() {
     const n = $("testSearch").value.trim();
     if (!n) return alert("টেস্টের নাম লিখুন");
     if (!TEST_DB.includes(n)) TEST_DB.unshift(n);
     appendVal("ptTests", n);
     $("testSearch").value = "";
-    await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n });
+    await baseRef.collection("custom_tests").add({ name: n });
     alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!");
-  };
+  }
 
-  window.archivePatient = async id => {
+  async function archivePatient(id) {
     if (!confirm("এই রোগীকে লাইভ সিরিয়াল থেকে সরিয়ে পুরনো রেকর্ডে রাখবেন?")) return;
-    await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
-      status: "archived",
-      updatedAt: Date.now()
-    });
+    await baseRef.collection("ent_queue").doc(id).update({ status: "archived", updatedAt: Date.now() });
     if (currentDocId === id) newPrescription();
-  };
+  }
 
-  window.restorePatient = async id => {
-    await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
-      status: "waiting",
-      updatedAt: Date.now()
-    });
+  async function restorePatient(id) {
+    await baseRef.collection("ent_queue").doc(id).update({ status: "waiting", updatedAt: Date.now() });
     switchTab("queue");
-  };
+  }
 
-  window.permanentDelete = async (id, name) => {
+  async function permanentDelete(id, name) {
     if (currentRole !== "doctor") return alert("শুধুমাত্র Doctor মোডে স্থায়ী ডিলিট করা যাবে।");
     const check = prompt(`রোগী "${name}"-এর তথ্য স্থায়ীভাবে মুছতে চাইলে DELETE লিখুন:`);
     if (check !== "DELETE") return;
-    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id));
+    await baseRef.collection("ent_queue").doc(id).delete();
     if (currentDocId === id) newPrescription();
-  };
+  }
 
-  window.saveToCloud = async status => {
+  async function saveToCloud(status) {
     const payload = {
       name: $("ptName").value.trim() || "Unnamed",
       age: $("ptAge").value.trim(),
@@ -430,19 +424,19 @@
       tests: $("ptTests").value,
       adv: $("ptAdv").value,
       rx: rxItems,
-      status,
+      status: status,
       updatedAt: Date.now()
     };
     if (currentDocId) {
-      await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
+      await baseRef.collection("ent_queue").doc(currentDocId).update(payload);
     } else {
       payload.createdAt = Date.now();
-      const r = await addDoc(collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload);
+      const r = await baseRef.collection("ent_queue").add(payload);
       currentDocId = r.id;
     }
     alert("সফলভাবে সেভ হয়েছে!");
     switchTab("queue");
-  };
+  }
 
   function renderQueue() {
     const activeList = allPatients.filter(p => p.status !== "archived");
@@ -460,7 +454,7 @@
       </div>`).join("") : "<p>সিরিয়ালে কোনো রোগী নেই।</p>";
   }
 
-  window.renderHistory = () => {
+  function renderHistory() {
     const q = ($("historySearch")?.value || "").trim().toLowerCase();
     const archivedList = allPatients.filter(p => p.status === "archived" && (!q || (p.name || "").toLowerCase().includes(q) || (p.mobile || "").includes(q)));
     $("hCount").textContent = allPatients.filter(p => p.status === "archived").length;
@@ -475,38 +469,38 @@
           ${currentRole === 'doctor' ? `<button class="btn btn-danger" onclick="permanentDelete('${p.id}', '${(p.name || '').replace(/'/g, '')}')">স্থায়ী ডিলিট</button>` : ''}
         </div>
       </div>`).join("") : "<p>পুরনো কোনো রেকর্ড পাওয়া যায়নি।</p>";
-  };
+  }
 
-  window.doLogin = async () => {
+  async function doLogin() {
     const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
     $("loginMsg").textContent = "যাচাই হচ্ছে...";
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
+      await auth.signInWithEmailAndPassword(email, pass);
       $("loginMsg").textContent = "";
     } catch (e) {
       $("loginMsg").textContent = "ভুল ইমেইল বা পাসওয়ার্ড: " + (e.code || e.message);
     }
-  };
+  }
 
-  window.doLogout = async () => { await signOut(auth); };
+  function doLogout() { auth.signOut(); }
   function detachListeners() { unsubs.forEach(fn => fn()); unsubs = []; }
 
-  onAuthStateChanged(auth, user => {
+  auth.onAuthStateChanged(user => {
     detachListeners();
     $("lockScreen").style.display = user ? "none" : "block";
     $("mainApp").style.display = user ? "block" : "none";
     if (!user) return;
     setSyncStatus("online", "● সুরক্ষিত সিঙ্ক চালু");
     const onErr = () => setSyncStatus("error", "● সিঙ্ক সমস্যা");
-    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => {
+    unsubs.push(baseRef.collection("ent_queue").onSnapshot(s => {
       allPatients = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       renderQueue();
       renderHistory();
     }, onErr));
-    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => {
+    unsubs.push(baseRef.collection("custom_meds").onSnapshot(s => {
       s.docs.forEach(d => { const name = d.data().name; if (name && !MED_DB.includes(name)) MED_DB.unshift(name); });
     }, onErr));
-    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => {
+    unsubs.push(baseRef.collection("custom_tests").onSnapshot(s => {
       s.docs.forEach(d => { const name = d.data().name; if (name && !TEST_DB.includes(name)) TEST_DB.unshift(name); });
     }, onErr));
   });
