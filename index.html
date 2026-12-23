@@ -379,7 +379,6 @@
     alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!");
   };
 
-  // সিরিয়াল থেকে সরিয়ে 'পুরনো রেকর্ড' ট্যাবে পাঠানো (ডিলিট হবে না)
   window.archivePatient = async id => {
     if (!db || !confirm("এই রোগীকে লাইভ সিরিয়াল থেকে সরিয়ে পুরনো রেকর্ডে রাখবেন?")) return;
     await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
@@ -389,7 +388,6 @@
     if (currentDocId === id) newPrescription();
   };
 
-  // পুরনো রেকর্ড থেকে পুনরায় সিরিয়ালে ফেরত আনা
   window.restorePatient = async id => {
     if (!db) return;
     await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
@@ -399,7 +397,6 @@
     switchTab("queue");
   };
 
-  // শুধুমাত্র Doctor মোডে স্থায়ী ডিলিট (দ্বিগুণ নিশ্চিতকরণসহ)
   window.permanentDelete = async (id, name) => {
     if (currentRole !== "doctor") return alert("শুধুমাত্র Doctor মোডে স্থায়ী ডিলিট করা যাবে।");
     const check = prompt(`রোগী "${name}"-এর তথ্য স্থায়ীভাবে মুছতে চাইলে DELETE লিখুন:`);
@@ -474,6 +471,9 @@
     const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
     $("loginMsg").textContent = "যাচাই হচ্ছে...";
     try {
+      if (!authOps.signInWithEmailAndPassword) {
+        throw new Error("ইন্টারনেট বা Firebase সংযোগ লোড হয়নি, পেজটি রিলোড করুন।");
+      }
       await authOps.signInWithEmailAndPassword(auth, email, pass);
       $("loginMsg").textContent = "";
     } catch (e) {
@@ -481,7 +481,7 @@
     }
   };
 
-  window.doLogout = async () => { if (auth) await authOps.signOut(auth); };
+  window.doLogout = async () => { if (auth && authOps.signOut) await authOps.signOut(auth); };
   function detachListeners() { unsubs.forEach(fn => fn()); unsubs = []; }
 
   async function boot() {
@@ -519,6 +519,7 @@
         }, onErr));
       });
     } catch (e) {
+      $("loginMsg").textContent = "সার্ভার সংযোগ ত্রুটি: ইন্টারনেট চেক করে পেজ রিলোড দিন।";
       setSyncStatus("error", "● অফলাইন / লোড ত্রুটি");
     }
     newPrescription();
