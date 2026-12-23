@@ -245,14 +245,26 @@
   </div>
 
 <script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://gstatic.com";
+
   const DEFAULT_ADVICE = "১. কানে পানি ঢুকাবেন না।\n২. ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন।\n৩. ৭ দিন পর ফলো-আপে আসবেন।";
   let MED_DB = ["Amoxicillin + Clavulanic Acid 625mg","Azithromycin 500mg","Cefuroxime + Clavulanic Acid 500mg","Cefixime 200mg","Ciprofloxacin 500mg","Fexofenadine 120mg","Montelukast 10mg","Bilastine 20mg","Fluticasone Furoate Nasal Spray","Xylometazoline 0.1% Nasal Drop","Ciprofloxacin + Dexamethasone Ear Drop","Povidone Iodine 1% Gargle","Paracetamol 500mg","Deflazacort 6mg","Betahistine 16mg","Esomeprazole 20mg"];
   let TEST_DB = ["Pure Tone Audiometry (PTA)","Tympanometry","BERA","X-Ray PNS (OM View)","X-Ray Nasopharynx","CT Scan of PNS","Diagnostic Nasal Endoscopy (DNE)","Flexible Fiberoptic Laryngoscopy (FOL)","FNAC of Neck Swelling","FNAC of Thyroid Nodule","USG of Neck & Thyroid","FT3, FT4, TSH","CBC with ESR","RBS"];
-  let db = null, auth = null, currentRole = "assistant", currentDocId = null, allPatients = [], rxItems = [];
-  let fsOps = {}, authOps = {}, unsubs = [];
+  let currentRole = "assistant", currentDocId = null, allPatients = [], rxItems = [], unsubs = [];
 
   window.$ = (id) => document.getElementById(id);
   const pid = "ent-prescription-rangpur", appId = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
+    authDomain: pid + ".firebaseapp.com",
+    projectId: pid,
+    appId
+  });
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
   function setSyncStatus(mode, text) {
     $("syncBadge").className = "sync-badge" + (mode ? " " + mode : "");
@@ -365,7 +377,7 @@
     const n = $("medName").value.trim();
     if (!n) return alert("ওষুধের নাম লিখুন");
     if (!MED_DB.includes(n)) MED_DB.unshift(n);
-    if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n });
+    await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_meds"), { name: n });
     alert("ওষুধ স্থায়ীভাবে সেভ হয়েছে!");
   };
 
@@ -375,13 +387,13 @@
     if (!TEST_DB.includes(n)) TEST_DB.unshift(n);
     appendVal("ptTests", n);
     $("testSearch").value = "";
-    if (db) await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n });
+    await addDoc(collection(db, "artifacts", appId, "public", "data", "custom_tests"), { name: n });
     alert("টেস্ট স্থায়ীভাবে সেভ হয়েছে!");
   };
 
   window.archivePatient = async id => {
-    if (!db || !confirm("এই রোগীকে লাইভ সিরিয়াল থেকে সরিয়ে পুরনো রেকর্ডে রাখবেন?")) return;
-    await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
+    if (!confirm("এই রোগীকে লাইভ সিরিয়াল থেকে সরিয়ে পুরনো রেকর্ডে রাখবেন?")) return;
+    await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
       status: "archived",
       updatedAt: Date.now()
     });
@@ -389,8 +401,7 @@
   };
 
   window.restorePatient = async id => {
-    if (!db) return;
-    await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
+    await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id), {
       status: "waiting",
       updatedAt: Date.now()
     });
@@ -401,12 +412,11 @@
     if (currentRole !== "doctor") return alert("শুধুমাত্র Doctor মোডে স্থায়ী ডিলিট করা যাবে।");
     const check = prompt(`রোগী "${name}"-এর তথ্য স্থায়ীভাবে মুছতে চাইলে DELETE লিখুন:`);
     if (check !== "DELETE") return;
-    await fsOps.deleteDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", id));
+    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", id));
     if (currentDocId === id) newPrescription();
   };
 
   window.saveToCloud = async status => {
-    if (!db) return alert("লগইন করা নেই!");
     const payload = {
       name: $("ptName").value.trim() || "Unnamed",
       age: $("ptAge").value.trim(),
@@ -424,10 +434,10 @@
       updatedAt: Date.now()
     };
     if (currentDocId) {
-      await fsOps.updateDoc(fsOps.doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
+      await updateDoc(doc(db, "artifacts", appId, "public", "data", "ent_queue", currentDocId), payload);
     } else {
       payload.createdAt = Date.now();
-      const r = await fsOps.addDoc(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload);
+      const r = await addDoc(collection(db, "artifacts", appId, "public", "data", "ent_queue"), payload);
       currentDocId = r.id;
     }
     alert("সফলভাবে সেভ হয়েছে!");
@@ -471,60 +481,37 @@
     const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
     $("loginMsg").textContent = "যাচাই হচ্ছে...";
     try {
-      if (!authOps.signInWithEmailAndPassword) {
-        throw new Error("ইন্টারনেট বা Firebase সংযোগ লোড হয়নি, পেজটি রিলোড করুন।");
-      }
-      await authOps.signInWithEmailAndPassword(auth, email, pass);
+      await signInWithEmailAndPassword(auth, email, pass);
       $("loginMsg").textContent = "";
     } catch (e) {
       $("loginMsg").textContent = "ভুল ইমেইল বা পাসওয়ার্ড: " + (e.code || e.message);
     }
   };
 
-  window.doLogout = async () => { if (auth && authOps.signOut) await authOps.signOut(auth); };
+  window.doLogout = async () => { await signOut(auth); };
   function detachListeners() { unsubs.forEach(fn => fn()); unsubs = []; }
 
-  async function boot() {
-    try {
-      const host = "https://gstatic.com";
-      const { initializeApp } = await import(host + "firebase-app.js");
-      authOps = await import(host + "firebase-auth.js");
-      fsOps = await import(host + "firebase-firestore.js");
-      const app = initializeApp({
-        apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
-        authDomain: pid + ".firebaseapp.com",
-        projectId: pid,
-        appId
-      });
-      auth = authOps.getAuth(app);
-      db = fsOps.getFirestore(app);
+  onAuthStateChanged(auth, user => {
+    detachListeners();
+    $("lockScreen").style.display = user ? "none" : "block";
+    $("mainApp").style.display = user ? "block" : "none";
+    if (!user) return;
+    setSyncStatus("online", "● সুরক্ষিত সিঙ্ক চালু");
+    const onErr = () => setSyncStatus("error", "● সিঙ্ক সমস্যা");
+    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => {
+      allPatients = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderQueue();
+      renderHistory();
+    }, onErr));
+    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => {
+      s.docs.forEach(d => { const name = d.data().name; if (name && !MED_DB.includes(name)) MED_DB.unshift(name); });
+    }, onErr));
+    unsubs.push(onSnapshot(collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => {
+      s.docs.forEach(d => { const name = d.data().name; if (name && !TEST_DB.includes(name)) TEST_DB.unshift(name); });
+    }, onErr));
+  });
 
-      authOps.onAuthStateChanged(auth, user => {
-        detachListeners();
-        $("lockScreen").style.display = user ? "none" : "block";
-        $("mainApp").style.display = user ? "block" : "none";
-        if (!user) return;
-        setSyncStatus("online", "● সুরক্ষিত সিঙ্ক চালু");
-        const onErr = () => setSyncStatus("error", "● সিঙ্ক সমস্যা");
-        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "ent_queue"), s => {
-          allPatients = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          renderQueue();
-          renderHistory();
-        }, onErr));
-        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_meds"), s => {
-          s.docs.forEach(d => { const name = d.data().name; if (name && !MED_DB.includes(name)) MED_DB.unshift(name); });
-        }, onErr));
-        unsubs.push(fsOps.onSnapshot(fsOps.collection(db, "artifacts", appId, "public", "data", "custom_tests"), s => {
-          s.docs.forEach(d => { const name = d.data().name; if (name && !TEST_DB.includes(name)) TEST_DB.unshift(name); });
-        }, onErr));
-      });
-    } catch (e) {
-      $("loginMsg").textContent = "সার্ভার সংযোগ ত্রুটি: ইন্টারনেট চেক করে পেজ রিলোড দিন।";
-      setSyncStatus("error", "● অফলাইন / লোড ত্রুটি");
-    }
-    newPrescription();
-  }
-  boot();
+  newPrescription();
 </script>
 </body>
 </html>
