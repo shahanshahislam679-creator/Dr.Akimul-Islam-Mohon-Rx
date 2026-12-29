@@ -615,3 +615,120 @@
 </script>
 </body>
 </html>
+{
+  "name": "ent-rx-followup",
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}
+import admin from "firebase-admin";
+
+const APP_ID = "1:1077041017774:web:b8fc94c8db34f8105bce3f";
+const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount)
+});
+
+const db = admin.firestore();
+
+function toBdPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.startsWith("880")) return digits;
+  if (digits.startsWith("01")) return "88" + digits;
+  return digits;
+}
+
+async function sendSms(phone, message) {
+  const url = process.env.SMS_API_URL;
+  const apiKey = process.env.SMS_API_KEY;
+  const senderId = process.env.SMS_SENDER_ID || "";
+
+  if (!url || !apiKey) {
+    console.log(`[DRY RUN] SMS -> ${phone}: ${message}`);
+    return;
+  }
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      api_key: apiKey,
+      senderid: senderId,
+      number: phone,
+      message
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`SMS API HTTP ${res.status}: ${await res.text()}`);
+  }
+}
+
+async function main() {
+  const today = new Date(Date.now() + 6 * 3600 * 1000).toISOString().split("T")[0];
+  const colRef = db
+    .collection("artifacts")
+    .doc(APP_ID)
+    .collection("public")
+    .doc("data")
+    .collection("ent_queue");
+
+  const snap = await colRef
+    .where("followUpDate", "==", today)
+    .where("followUpSent", "==", false)
+    .get();
+
+  console.log(`Date: ${today} | Found: ${snap.size}`);
+
+  for (const docSnap of snap.docs) {
+    const p = docSnap.data();
+    const phone = toBdPhone(p.mobile);
+    if (!phone || phone.length < 13) continue;
+
+    const days = p.followUpDays || 7;
+    const msg = `আসসালামু আলাইকুম ${p.name || "রোগী"}, ডাঃ মোঃ আকিমুল ইসলাম মোহন-এর চেম্বার থেকে বলছি। আপনার ${days} দিন পরের ফলো-আপের সময় হয়েছে। সিরিয়াল: 01886786848।`;
+
+    try {
+      await sendSms(phone, msg);
+      await docSnap.ref.update({
+        followUpSent: true,
+        followUpSentAt: Date.now(),
+        followUpChannel: "sms"
+      });
+      console.log(`SMS sent to ${p.name} (${phone})`);
+    } catch (err) {
+      console.error(`Failed for ${p.name} (${phone}):`, err.message);
+    }
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
+name: Daily 7-Day Follow-up
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  send-followup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - name: Run follow-up script
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SMS_API_URL: ${{ secrets.SMS_API_URL }}
+          SMS_API_KEY: ${{ secrets.SMS_API_KEY }}
+          SMS_SENDER_ID: ${{ secrets.SMS_SENDER_ID }}
+        run: node send-followup.mjs
+
